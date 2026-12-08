@@ -269,8 +269,8 @@ function viewTools() {
       <div class="tl-top"><img class="tl-logo" src="img/toyota-logo.svg" alt="Toyota">
         <span class="tl-btns"><button class="tl-rb" data-tool="followup" aria-label="Follow up due">${ic("bell")}${due ? `<i class="tl-dot"></i>` : ""}</button>` +
         (u ? `<button class="tl-rb" data-acct aria-label="Account and backup">${ic("user")}<span class="sdot ${HubAccount.status()}"></span></button>` : "") + `</span></div>
-      <h1 class="tl-title"><span class="ph">Toyota<br>Sales Advisor</span><span class="wd">Tools</span></h1>
-      <p class="tl-sub"><span class="ph">Productivity Hub</span><span class="wd">Toyota Sales Advisor Productivity Hub</span></p>
+      <h1 class="tl-title"><span class="ph">Wan Jasni</span><span class="wd">Tools</span></h1>
+      <p class="tl-sub"><span class="ph">Productivity Hub</span><span class="wd">Wan Jasni Productivity Hub</span></p>
       <span class="tl-bar"></span>
       <p class="tl-desc">Your daily tools to manage leads, sales and customers, all in one place.</p>
       <img class="tl-me" src="img/wan-arms.webp" alt="" draggable="false">
