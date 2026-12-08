@@ -6,11 +6,6 @@
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#000; --card:#1c1c1e; --text:#f5f5f7; --text2:#a1a1a6; --text3:#6e6e73;
-  --line:rgba(255,255,255,.1); --fill:rgba(255,255,255,.08); --accent:#2997ff; --accent-bg:rgba(41,151,255,.16);
-  --glass:rgba(22,22,23,.78);
-}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -71,7 +66,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 /* Ikon sebaris (Wan 8 Dec 15:22): ikon semua kad pada aras sama, tajuk mula pada aras sama; teks panjang turun ke bawah.
    Kad bukan-fit: ikon di atas. Kad Tools (fit): pusat ikon pada 36% tinggi kad, jadi blok masih nampak di tengah. */
 .card{justify-content:flex-start}
-.cards.fit .card .ico{margin-top:max(0px,calc(36cqh - min(44px,28cqh)))}
 .row{display:flex;align-items:center;gap:12px;padding:11px 14px;width:100%;text-align:left;position:relative;min-height:56px}
 .row + .row::before{content:"";position:absolute;top:0;right:0;left:58px;border-top:.5px solid var(--line)}
 .row:active,.row.sel{background:var(--fill)}
@@ -178,7 +172,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   .app:not(.has-detail) .detail{display:none}
   .app:not(.has-detail) .master{border-right:0}
   .app:not(.has-detail) .cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-  .app:not(.has-detail) .cards.fit{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(104px,1fr))}
   .app:not(.has-detail) .cards > .card:last-child:nth-child(odd){grid-column:auto}
 }
 /* Sidebar + two panes: Samsung Tab A11 landscape */
@@ -205,32 +198,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   .app.tool-open .master,.app.tool-open .sidebar{display:none}
 }
 
-/* Tools muat satu skrin: kad ikut tinggi skrin (container query) */
-.master-scroll.fit{display:flex;flex-direction:column}
-.master-scroll.fit .title{flex:none;margin-bottom:12px}
-.cards.fit{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(104px,1fr))}
-.cards.fit .card{container-type:size;padding:8px 10px;min-height:0}
-.cards.fit .card .ico{width:min(88px,56cqh);height:min(88px,56cqh);margin-bottom:min(12px,5cqh)}
-.cards.fit .card .nm{font-size:min(18px,12.5cqh)}
-.cards.fit .card .sb{display:none}
-@container (min-height:200px){.cards.fit .card .sb{display:block}}
-@media (min-width:900px) and (orientation:landscape){.master-scroll.fit{padding-bottom:20px}}
 
-/* Susun semula kad (gaya iPhone): ikon bergoyang, butang Done, kad diseret terapung */
-.title-row{display:flex;align-items:baseline;justify-content:space-between;flex:none}
-.done{display:none;font-size:17px;font-weight:600;color:var(--accent);padding:6px 4px}
-.edit-hint{display:none;flex:none;margin:-6px 0 10px;font-size:13px;color:var(--text2)}
-.edit-hint .link{font-size:13px}
-.editing .done{display:inline-block}
-.editing .edit-hint{display:block}
-.cards.fit .card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.card img{-webkit-user-drag:none}
-.editing .cards.fit .card{touch-action:none}
-@keyframes jiggle{0%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}100%{transform:rotate(-2deg)}}
-.editing .cards.fit .card .ico{animation:jiggle .3s ease-in-out infinite}
-.editing .cards.fit .card:nth-child(even) .ico{animation-delay:-.15s}
-.cards.fit .card.dragging{z-index:5;transition:none;box-shadow:0 18px 40px rgba(0,0,0,.2);cursor:grabbing}
-.cards.fit .card.dragging .ico{animation:none}
 
 /* Akaun: butang huruf awal + titik status backup (hijau ok, kuning sync, merah perlu tindakan, kelabu tiada sambungan) */
 .eyebrow-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -269,3 +237,144 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .sh-foot{font-size:13px;color:var(--text2);line-height:1.45;margin:10px 4px 18px}
 .btn.small{height:34px;padding:0 14px;font-size:14px;flex:none}
 .btn.danger{background:var(--fill);color:var(--bad);width:100%}
+
+/* ===== Gaya Toyota (Wan 9 Dec 2026, ikut mockup): terang, merah Toyota, kepala Corolla Cross ===== */
+:root{--red:#eb0a1e;--blue:#0a7cff;--bg:#f3f4f7;color-scheme:light}
+.master-scroll{container-type:inline-size}
+/* Tab bar terapung putih; tab aktif = pil biru muda (telefon) atau merah (skrin lebar) */
+.tabbar{left:12px;right:12px;bottom:calc(var(--sab) + 10px);border-radius:26px;border:0;padding:6px;background:rgba(255,255,255,.88);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 8px 28px rgba(0,0,0,.1)}
+.tab{flex:1;min-width:0;padding:7px 0 6px;border-radius:20px;font-size:12px;color:#4a4a4f;gap:3px}
+.tab svg.i{width:26px;height:26px}
+.tab.on{color:var(--blue);background:rgba(10,124,255,.1)}
+.tab.on svg.i{fill:currentColor;fill-opacity:.9}
+.master-scroll{padding-bottom:calc(var(--sab) + 104px)}
+@media (min-width:560px){
+  .tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(760px,calc(100% - 28px));padding:7px}
+  .tab{flex-direction:column;font-size:15px;padding:9px 0}
+  .tab.on{background:var(--red);color:#fff;box-shadow:0 6px 16px rgba(235,10,30,.3)}
+  .tab.on svg.i{fill:none}
+}
+
+/* Kepala */
+.master-scroll.tl-page{padding-top:0}
+.tl-hero{position:relative;overflow:hidden;isolation:isolate;margin:0 calc(-20px - var(--sar)) 0 calc(-20px - var(--sal));
+  padding:calc(var(--sat) + 16px) calc(var(--sar) + 20px) 22px calc(var(--sal) + 20px);
+  background:linear-gradient(180deg,#fff 0%,#f7f7f9 70%,rgba(243,244,247,0) 100%)}
+.tl-hero::before{content:"";position:absolute;z-index:-2;right:-62%;top:-14%;width:118%;height:92%;border-radius:50%;
+  background:radial-gradient(70% 60% at 30% 70%,#ff2a3a 0%,#e3001b 45%,#c70017 70%);transform:rotate(-24deg)}
+.tl-hero::after{content:"";position:absolute;z-index:-1;right:-52%;top:-10%;width:118%;height:92%;border-radius:50%;
+  border-left:34px solid rgba(255,255,255,.85);border-bottom:10px solid rgba(255,255,255,.5);filter:blur(5px);transform:rotate(-24deg)}
+.tl-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.tl-logo{height:30px;width:auto;display:block}
+.tl-btns{display:flex;gap:10px}
+.tl-rb{position:relative;width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.12);color:#1d1d1f}
+.tl-rb svg.i{width:24px;height:24px}
+.tl-dot{position:absolute;top:9px;right:11px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid #fff}
+.tl-rb .sdot{position:absolute;right:0;bottom:0;margin:0;border:2px solid #fff}
+.tl-title{position:relative;z-index:1;margin:14px 0 0;font-size:31px;line-height:1.06;font-weight:800;letter-spacing:-.025em;color:#111}
+.tl-sub{position:relative;z-index:1;margin:4px 0 0;font-size:21px;color:#6e6e73;letter-spacing:-.01em}
+.tl-bar{display:block;width:38px;height:4px;border-radius:2px;background:var(--red);margin:14px 0 12px}
+.tl-desc{position:relative;z-index:1;margin:0;font-size:14px;line-height:1.4;color:#1d1d1f;max-width:48%}
+.tl-car{position:absolute;z-index:0;right:-18px;bottom:6px;width:62%;max-width:300px;filter:drop-shadow(0 14px 14px rgba(0,0,0,.22));pointer-events:none;-webkit-user-drag:none}
+.tl-title .wd,.tl-sub .wd{display:none}
+
+/* Carian */
+.tl-search{position:relative;z-index:1;height:52px;border-radius:999px;background:#fff;padding:0 18px;gap:12px;margin:2px 0 6px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.06);color:#6e6e73}
+.tl-search svg.i{width:22px;height:22px}
+.tl-search input{font-size:15px}
+
+/* Tajuk bahagian */
+.tl-h{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
+.tl-h h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;color:#111}
+.tl-h .hi{display:none;color:var(--red);width:28px;height:28px}
+.tl-edit{color:var(--blue);font-size:17px;font-weight:500;display:flex;align-items:center;gap:6px}
+.tl-edit svg.i{width:18px;height:18px}
+.tl-hint{margin:-4px 2px 10px;font-size:13px;color:#6e6e73}
+
+/* Kad Quick Access: warna lembut ikut warna app */
+.tl-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tl-qc,.tl-it{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;text-align:left;width:100%}
+.tl-qc{grid-template-columns:auto minmax(0,1fr);padding:14px 26px 14px 12px;column-gap:10px;border-radius:22px;min-height:112px;align-items:start;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 17%,#fff) 0%,color-mix(in srgb,var(--c) 6%,#fff) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 18px color-mix(in srgb,var(--c) 14%,transparent);transition:transform .15s}
+.tl-qc .ico{width:46px;height:46px;border-radius:13px;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.tl-qc .nm{display:block;font-size:15.5px;font-weight:700;line-height:1.2;letter-spacing:-.015em;color:#111}
+.tl-qc .sb{display:block;font-size:12.5px;line-height:1.35;color:#5c5c62;margin-top:4px}
+.tl-qc .chev{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:color-mix(in srgb,var(--c) 85%,#000)}
+.tl-qc:active,.tl-it:active{transform:scale(.97)}
+
+/* Senarai bahagian (telefon): satu kad putih, baris */
+.tl-list{background:#fff;border-radius:22px;box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.05);overflow:hidden}
+.tl-it{padding:12px 14px;min-height:70px;transition:transform .15s,background .15s}
+.tl-it + .tl-it::before{content:"";position:absolute;top:0;left:72px;right:14px;border-top:.5px solid rgba(0,0,0,.1)}
+.tl-it .ico{width:46px;height:46px;border-radius:13px}
+.tl-it .nm{display:block;font-size:17px;font-weight:700;letter-spacing:-.015em;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-it .sb{display:block;font-size:14px;color:#5c5c62;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-it .chev,.tl-qc .chev{display:flex}
+.tl-it .chev svg.i,.tl-qc .chev svg.i{width:20px;height:20px}
+.tl-it.sel,.tl-qc.sel{outline:2px solid var(--red);outline-offset:-2px}
+.pin{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:18px;font-weight:600;line-height:23px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.pin.on{background:var(--red)}
+
+/* Skrin lebar (Honor skrin dalam, Tab A11): ikut mockup kedua */
+@container (min-width:560px){
+  .tl-hero{padding-bottom:26px;min-height:250px}
+  .tl-hero::before{right:-34%;top:-55%;width:80%;height:130%}
+  .tl-hero::after{right:-26%;top:-52%;width:80%;height:130%}
+  .tl-btns,.tl-desc,.tl-title .ph,.tl-sub .ph{display:none}
+  .tl-title .wd,.tl-sub .wd{display:inline}
+  .tl-logo{height:34px}
+  .tl-title{font-size:56px;line-height:1;margin-top:22px;letter-spacing:-.035em}
+  .tl-sub{font-size:22px;margin-top:8px}
+  .tl-bar{width:48px;margin:16px 0 0}
+  .tl-car{right:2%;bottom:auto;top:calc(var(--sat) + 4px);width:42%;max-width:420px}
+  .tl-search{height:58px;margin-top:4px}
+  .tl-h{margin:26px 4px 12px}
+  .tl-h h2{font-size:26px}
+  .tl-h .hi{display:block}
+  .tl-edit{height:40px;padding:0 16px;border-radius:999px;background:#fff;color:var(--red);box-shadow:inset 0 0 0 1px rgba(235,10,30,.3),0 2px 8px rgba(0,0,0,.05)}
+  .tl-quick{gap:16px}
+  .tl-qc{align-items:center;min-height:128px;padding:20px 44px 20px 22px;column-gap:20px;border-radius:26px}
+  .tl-qc .chev{right:16px}
+  .tl-qc .ico{width:78px;height:78px;border-radius:20px}
+  .tl-qc .nm{font-size:23px}
+  .tl-qc .sb{font-size:16px}
+  .tl-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;background:none;box-shadow:none;overflow:visible;border-radius:0}
+  .tl-it{background:#fff;border-radius:24px;padding:22px 12px 22px 18px;min-height:128px;column-gap:14px;
+    box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 8px 22px rgba(0,0,0,.06)}
+  .tl-it + .tl-it::before{display:none}
+  .tl-it .ico{width:66px;height:66px;border-radius:18px;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 30%,transparent)}
+  .tl-it .nm{font-size:19px;white-space:normal;line-height:1.2}
+  .tl-it .sb{font-size:14px;white-space:normal;line-height:1.35;margin-top:4px}
+}
+@container (min-width:1000px){.tl-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Sidebar tablet landskap: putih, item aktif merah */
+@media (min-width:900px) and (orientation:landscape){
+  .sidebar{background:#fff;border-right:.5px solid rgba(0,0,0,.06)}
+  .sb-item{border-radius:14px;padding:12px}
+  .sb-item svg.i{color:#4a4a4f}
+  .sb-item.on{background:var(--red);color:#fff;box-shadow:0 6px 16px rgba(235,10,30,.25)}
+  .sb-item.on svg.i{color:#fff}
+}
+/* Tablet landskap (tinggi ±600): kepala lebih rendah supaya lebih banyak alat kelihatan */
+@media (min-width:900px) and (orientation:landscape) and (max-height:700px){
+  .tl-hero{min-height:0;padding-bottom:16px}
+  .tl-title{font-size:44px;margin-top:14px}
+  .tl-sub{font-size:19px}
+  .tl-car{width:36%}
+  .tl-h{margin-top:18px}
+}
+/* Lebar sederhana (Tab A11 potret/landskap): kad 3 lajur, ikon di atas teks supaya nama tidak terpotong */
+@container (min-width:560px) and (max-width:759px){
+  .tl-it{grid-template-columns:minmax(0,1fr);row-gap:12px;align-items:start;padding:18px 16px 18px}
+  .tl-it .ico{width:58px;height:58px;border-radius:16px}
+  .tl-it .chev{position:absolute;top:20px;right:12px}
+  .tl-qc .ico{width:64px;height:64px}
+  .tl-qc .nm{font-size:20px}
+  .tl-qc .sb{font-size:14px}
+}
+.tl-it:has(.pin) .chev,.tl-qc:has(.pin) .chev{visibility:hidden}

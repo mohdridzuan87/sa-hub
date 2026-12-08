@@ -25,12 +25,16 @@ const P = {
   share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',
   wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.5 9.5c0 2.5 2.5 5 5 5l1-1.5-2-1-1 .8a4 4 0 0 1-2.3-2.3l.8-1-1-2z"/>',
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
-  check: '<path d="M5 12l5 5 9-10"/>'
+  check: '<path d="M5 12l5 5 9-10"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4.1-5.8 7.5-5.8s6.3 2 7.5 5.8"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/>',
+  pencil: '<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/>'
 };
 const ic = (k, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 
 const TOOLS = [
-  { id: "loan", name: "Loan Calculator", sub: "Instalment poster for the customer", path: "toyota-loan-calculator/", group: "sell", color: "#0a84ff", icon: "calc" },
+  { id: "loan", name: "Loan Calculator", sub: "Calculate monthly instalment", path: "toyota-loan-calculator/", group: "sell", color: "#0a84ff", icon: "calc" },
   { id: "breakdown", name: "Payment Breakdown", sub: "Full cost list for the customer", path: "car-payment-breakdown/", group: "sell", color: "#34c759", icon: "receipt" },
   { id: "pricelist", name: "Price List", sub: "Every Toyota variant, updated daily", path: "toyota-price-list/", group: "sell", color: "#ff3b30", icon: "tag" },
   { id: "bankref", name: "Bank Reference Form", sub: "Required information for the bank", path: "maklumat-pelanggan/", group: "paper", color: "#5856d6", icon: "id", share: true },
@@ -226,20 +230,53 @@ function appCard(t) {
   return `<button class="card${sel}" data-tool="${t.id}">${icoBox(t)}<span class="ctx"><span class="nm">${t.name}</span><span class="sb">${t.sub}</span></span></button>`;
 }
 const cards = ids => `<div class="cards">${ids.map(id => appCard(tool(id))).join("")}</div>`;
-/* Muat satu skrin tanpa skrol (Wan 14:08): 4 baris x 2 kad, ikut susunan kumpulan (Customers dahulu). */
-/* Susunan kad boleh diubah (Wan 14:25): tekan lama, seret, Done. Disimpan dalam peranti (localStorage hub.order). */
-const ORDER_KEY = "hub.order";
-const defaultOrder = () => GROUPS.flatMap(([g]) => TOOLS.filter(t => t.group === g).map(t => t.id));
-function toolOrder() {
-  const def = defaultOrder(); let o = [];
-  try { o = JSON.parse(localStorage.getItem(ORDER_KEY)) || []; } catch (e) { o = []; }
-  o = o.filter(id => def.includes(id));
-  return [...o, ...def.filter(id => !o.includes(id))];
+/* Tools gaya Toyota (Wan 9 Dec 2026, ikut mockup): kepala dengan logo Toyota + Corolla Cross, Quick Access (boleh Edit),
+   Sales & Customer, Documents & Admin. Telefon: senarai baris. Skrin lebar (Honor dalam, Tab A11): kad 3 lajur. */
+const QUICK_KEY = "hub.quick";
+const SECTIONS = [
+  { id: "sales", name: "Sales & Customer", icon: "car", tools: ["followup", "loan", "vso", "breakdown", "pricelist"] },
+  { id: "docs", name: "Documents & Admin", icon: "folder", tools: ["ehak", "bankref", "sacalc"] }
+];
+function quickIds() {
+  let q = null;
+  try { q = JSON.parse(localStorage.getItem(QUICK_KEY)); } catch (e) { q = null; }
+  return (Array.isArray(q) ? q : ["followup", "loan"]).filter(id => tool(id));
+}
+function togglePin(id) {
+  const q = quickIds(), i = q.indexOf(id);
+  if (i >= 0) q.splice(i, 1); else q.push(id);
+  localStorage.setItem(QUICK_KEY, JSON.stringify(q));
+  if (window.HubAccount) HubAccount.changed();
+  renderMaster();
+}
+const TNAME = { followup: "Follow Up Customer" };
+function tlItem(t, kind, quick) {
+  const top = S.stack[S.stack.length - 1], sel = top && top.type === "tool" && top.id === t.id ? " sel" : "";
+  const on = quick.includes(t.id), pin = S.edit ? `<span class="pin${on ? " on" : ""}" aria-hidden="true">${on ? "−" : "+"}</span>` : "";
+  return `<button class="${kind}${sel}" ${S.edit ? `data-pin="${t.id}"` : `data-tool="${t.id}"`} style="--c:${t.color}">${icoBox(t)}` +
+    `<span class="tx"><span class="nm">${TNAME[t.id] || t.name}</span><span class="sb">${t.sub}</span></span><span class="chev">${ic("right")}</span>${pin}</button>`;
 }
 function viewTools() {
-  return `<div class="title-row"><h1 class="title">Tools</h1><button class="done" data-done>Done</button></div>
-    <p class="edit-hint">Drag to move. <button class="link" data-reset>Reset order</button></p>
-    <div class="cards fit">${toolOrder().map(id => appCard(tool(id))).join("")}</div>`;
+  const q = S.q.toLowerCase(), hit = id => { const t = tool(id); return !q || (t.name + " " + (TNAME[id] || "") + " " + t.sub).toLowerCase().includes(q); };
+  const quick = quickIds(), u = window.HubAccount && HubAccount.user(), due = CUST.filter(dueToday).length;
+  const qa = quick.filter(hit);
+  const secs = SECTIONS.map(s => ({ ...s, ids: s.tools.filter(id => !quick.includes(id) && hit(id)) })).filter(s => s.ids.length);
+  return `<header class="tl-hero">
+      <div class="tl-top"><img class="tl-logo" src="img/toyota-logo.svg" alt="Toyota">
+        <span class="tl-btns"><button class="tl-rb" data-tool="followup" aria-label="Follow up due">${ic("bell")}${due ? `<i class="tl-dot"></i>` : ""}</button>` +
+        (u ? `<button class="tl-rb" data-acct aria-label="Account and backup">${ic("user")}<span class="sdot ${HubAccount.status()}"></span></button>` : "") + `</span></div>
+      <h1 class="tl-title"><span class="ph">Toyota<br>Sales Advisor</span><span class="wd">Tools</span></h1>
+      <p class="tl-sub"><span class="ph">Productivity Hub</span><span class="wd">Toyota Sales Advisor Productivity Hub</span></p>
+      <span class="tl-bar"></span>
+      <p class="tl-desc">Your daily tools to manage leads, sales and customers, all in one place.</p>
+      <img class="tl-car" src="img/hero-corolla-cross.webp" alt="" draggable="false">
+    </header>
+    <label class="search tl-search">${ic("search")}<input id="q" type="search" placeholder="Search tools, e.g. loan calculator, VSO order…" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"></label>
+    ${qa.length || S.edit ? `<div class="tl-h"><h2>${ic("layers", "hi")}Quick Access</h2><button class="tl-edit" data-qedit>${S.edit ? "Done" : ic("pencil") + "Edit"}</button></div>
+    ${S.edit ? `<p class="tl-hint">Tap a tool to add it to Quick Access (+) or take it out (−).</p>` : ""}
+    <div class="tl-quick">${qa.map(id => tlItem(tool(id), "tl-qc", quick)).join("") || `<p class="empty">Nothing pinned yet. Tap a tool with + below.</p>`}</div>` : ""}
+    ${secs.map(s => `<div class="tl-h"><h2>${ic(s.icon, "hi")}${s.name}</h2></div><div class="tl-list">${s.ids.map(id => tlItem(tool(id), "tl-it", quick)).join("")}</div>`).join("")}
+    ${!qa.length && !secs.length ? `<p class="empty">Nothing matches “${esc(S.q)}”.</p>` : ""}`;
 }
 function viewModels() {
   const t = tool("pricelist");
@@ -320,8 +357,7 @@ function renderMaster() {
   const v = { today: viewToday, customers: viewCustomers, tools: viewTools, models: viewModels }[S.tab] || viewToday;
   const focused = document.activeElement && document.activeElement.id === "q", pos = focused ? document.activeElement.selectionStart : 0;
   $("masterScroll").innerHTML = v();
-  $("masterScroll").classList.toggle("fit", S.tab === "tools");
-  $("masterScroll").classList.toggle("editing", S.tab === "tools" && !!S.edit);
+  $("masterScroll").classList.toggle("tl-page", S.tab === "tools");
   if (focused) { const q = $("q"); q.focus(); q.setSelectionRange(pos, pos); }
   const tabs = TABS.map(t => `<button class="tab${t.id === S.tab ? " on" : ""}" data-tab="${t.id}">${ic(t.icon)}${t.name}</button>`).join("");
   $("tabbar").innerHTML = tabs;
@@ -355,14 +391,12 @@ document.addEventListener("click", e => {
   if (sh) { const t = tool(sh.dataset.share); navigator.share({ title: t.name, url: BASE + t.path }).catch(() => {}); return; }
 }, true);
 document.addEventListener("click", e => {
-  if (eatClick) { eatClick = false; return; }
-  const el = e.target.closest("[data-tab],[data-tool],[data-cust],[data-filter],[data-chip],[data-back],[data-reload],[data-done],[data-reset],[data-acct]");
+  const el = e.target.closest("[data-tab],[data-tool],[data-cust],[data-filter],[data-chip],[data-back],[data-reload],[data-qedit],[data-pin],[data-acct]");
   if (!el) return;
   const d = el.dataset;
   if (el.matches("[data-acct]")) return HubAccount.open();
-  if (d.done !== undefined) { S.edit = false; $("masterScroll").classList.remove("editing"); return; }
-  if (d.reset !== undefined) { localStorage.removeItem(ORDER_KEY); renderMaster(); return; }
-  if (S.edit && el.closest(".cards.fit")) return; // mod susun: tekan kad tidak buka app
+  if (d.qedit !== undefined) { S.edit = !S.edit; return renderMaster(); }
+  if (d.pin) return togglePin(d.pin);
   if (d.back !== undefined) return back();
   if (d.reload) { const f = frames[d.reload]; if (f) f.src = f.src; return; }
   if (d.tab) return setTab(d.tab);
@@ -373,62 +407,12 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => { if (e.target.id === "q") { S.q = e.target.value; renderMaster(); } });
 
-/* ---------- Susun semula kad: tekan lama (0.45 s) untuk mula, seret untuk alih ---------- */
-let lp = null, drag = null, eatClick = false;
-function enterEdit() { S.edit = true; $("masterScroll").classList.add("editing"); if (navigator.vibrate) navigator.vibrate(12); }
-function startDrag(card, x, y) {
-  const g = card.parentNode, r = card.getBoundingClientRect();
-  // Kedudukan 8 slot grid diukur sekali; sasaran dikira dari slot, bukan dari kad yang sedang beranimasi.
-  drag = { card, dx: x - r.left, dy: y - r.top, slots: [...g.children].map(el => el.getBoundingClientRect()) };
-  card.classList.add("dragging");
-  moveDrag(x, y);
-}
-function moveDrag(x, y) {
-  const { card, slots } = drag, g = card.parentNode, items = [...g.children];
-  const cur = items.indexOf(card);
-  const idx = slots.findIndex(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
-  if (idx >= 0 && idx !== cur) {
-    const before = new Map(items.map(el => [el, el.getBoundingClientRect()]));
-    const others = items.filter(el => el !== card);
-    g.insertBefore(card, others[idx] || null);
-    for (const el of others) { // animasi licin kad lain ke tempat baharu
-      const p = before.get(el), q = el.getBoundingClientRect();
-      if (p.left !== q.left || p.top !== q.top) el.animate([{ transform: `translate(${p.left - q.left}px,${p.top - q.top}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.32,.72,0,1)" });
-    }
-  }
-  const slot = slots[[...g.children].indexOf(card)];
-  card.style.transform = `translate(${x - drag.dx - slot.left}px,${y - drag.dy - slot.top}px) scale(1.06)`;
-}
-function endDrag() {
-  const card = drag.card, g = card.parentNode;
-  card.classList.remove("dragging"); card.style.transform = "";
-  localStorage.setItem(ORDER_KEY, JSON.stringify([...g.children].map(c => c.dataset.tool)));
-  if (window.HubAccount) HubAccount.changed();
-  drag = null; eatClick = true; setTimeout(() => { eatClick = false; }, 60);
-}
-document.addEventListener("pointerdown", e => {
-  const card = e.target.closest(".cards.fit .card");
-  if (!card || e.button > 0) return;
-  if (S.edit) { e.preventDefault(); startDrag(card, e.clientX, e.clientY); return; }
-  const x = e.clientX, y = e.clientY;
-  lp = { x, y, timer: setTimeout(() => { lp = null; enterEdit(); startDrag(card, x, y); }, 450) };
-});
-document.addEventListener("pointermove", e => {
-  if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) { clearTimeout(lp.timer); lp = null; }
-  if (drag) moveDrag(e.clientX, e.clientY);
-});
-const endPress = () => { if (lp) { clearTimeout(lp.timer); lp = null; } if (drag) endDrag(); };
-document.addEventListener("pointerup", endPress);
-document.addEventListener("pointercancel", endPress);
-document.addEventListener("touchmove", e => { if (drag) e.preventDefault(); }, { passive: false });
-document.addEventListener("contextmenu", e => { if (e.target.closest(".cards.fit")) e.preventDefault(); });
-
 /* Data Follow Up Cust berubah (dalam iframe atau tab lain): muat semula senarai. */
 const refresh = () => { CUST = loadCustomers(); render(); };
 addEventListener("storage", e => { if (e.key === "fuc.data") refresh(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 wide.addEventListener("change", render);
-addEventListener("hub-account", () => { if (!drag && !S.edit) renderMaster(); });
+addEventListener("hub-account", () => renderMaster());
 
 history.replaceState({ depth: 0 }, "");
 render();
