@@ -284,6 +284,7 @@ function showFrame(id) {
 function renderDetail() {
   const det = $("detail"), top = S.stack[S.stack.length - 1], prev = S.stack[S.stack.length - 2];
   $("app").classList.toggle("has-detail", !!top);
+  $("app").classList.toggle("tool-open", !!top && top.type === "tool"); // skrin lebar: app guna skrin penuh (Wan 8 Dec 21:07)
   if (!top) {
     det.classList.remove("tool");
     $("navbar").innerHTML = "";

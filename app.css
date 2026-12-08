@@ -198,6 +198,12 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   .master-scroll{padding-bottom:30px}
 }
 .card .ctx{display:flex;flex-direction:column;align-items:center;min-width:0}
+/* App dibuka di skrin lebar (Honor skrin dalam, tablet): app guna skrin penuh, senarai Tools disembunyi;
+   "‹ Tools" bawa balik. Halaman customer kekal dua panel. (Wan 8 Dec 21:07) */
+@media (min-width:700px){
+  .app.tool-open{grid-template-columns:minmax(0,1fr)}
+  .app.tool-open .master,.app.tool-open .sidebar{display:none}
+}
 
 /* Tools muat satu skrin: kad ikut tinggi skrin (container query) */
 .master-scroll.fit{display:flex;flex-direction:column}
