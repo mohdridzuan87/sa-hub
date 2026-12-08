@@ -263,7 +263,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   background:linear-gradient(180deg,#fff 0%,#fbfbfd 55%,rgba(245,245,247,0) 100%)}
 /* Gaya apple.com (Wan 9 Dec 01:08): tiada bentuk merah; cahaya lembut kabur di belakang foto + lantai bayang halus */
 .tl-hero::before{content:"";position:absolute;z-index:-1;right:-14%;bottom:-6%;width:78%;aspect-ratio:1;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(255,59,48,.30),rgba(255,149,0,.16) 45%,rgba(10,132,255,.10) 72%,transparent 100%);filter:blur(26px)}
+  background:radial-gradient(closest-side,rgba(198,205,220,.55),rgba(220,225,235,.25) 55%,transparent 100%);filter:blur(24px)}
 .tl-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .tl-logo{height:30px;width:auto;display:block}
 .tl-btns{display:flex;gap:10px}
@@ -305,7 +305,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .tl-qc{grid-template-columns:auto minmax(0,1fr);padding:14px 26px 14px 12px;column-gap:10px;border-radius:22px;min-height:112px;align-items:start;
   background:linear-gradient(135deg,color-mix(in srgb,var(--c) 17%,#fff) 0%,color-mix(in srgb,var(--c) 6%,#fff) 100%);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 18px color-mix(in srgb,var(--c) 14%,transparent);transition:transform .15s}
-.tl-qc .ico{width:46px;height:46px;border-radius:13px;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.tl-qc .gi{width:46px;height:46px;border-radius:13px;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 35%,transparent)}
 .tl-qc .nm{display:block;font-size:15.5px;font-weight:700;line-height:1.2;letter-spacing:-.015em;color:#111}
 .tl-qc .sb{display:block;font-size:12.5px;line-height:1.35;color:#5c5c62;margin-top:4px}
 .tl-qc .chev{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:color-mix(in srgb,var(--c) 85%,#000)}
@@ -315,7 +315,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .tl-list{background:#fff;border-radius:22px;box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.05);overflow:hidden}
 .tl-it{padding:12px 14px;min-height:70px;transition:transform .15s,background .15s}
 .tl-it + .tl-it::before{content:"";position:absolute;top:0;left:72px;right:14px;border-top:.5px solid rgba(0,0,0,.1)}
-.tl-it .ico{width:46px;height:46px;border-radius:13px}
+.tl-it .gi{width:46px;height:46px;border-radius:13px}
 .tl-it .nm{display:block;font-size:17px;font-weight:700;letter-spacing:-.015em;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl-it .sb{display:block;font-size:14px;color:#5c5c62;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl-it .chev,.tl-qc .chev{display:flex}
@@ -344,14 +344,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   .tl-quick{gap:16px}
   .tl-qc{align-items:center;min-height:128px;padding:20px 44px 20px 22px;column-gap:20px;border-radius:26px}
   .tl-qc .chev{right:16px}
-  .tl-qc .ico{width:78px;height:78px;border-radius:20px}
+  .tl-qc .gi{width:78px;height:78px;border-radius:20px}
   .tl-qc .nm{font-size:23px}
   .tl-qc .sb{font-size:16px}
   .tl-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;background:none;box-shadow:none;overflow:visible;border-radius:0}
   .tl-it{background:#fff;border-radius:24px;padding:22px 12px 22px 18px;min-height:128px;column-gap:14px;
     box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 8px 22px rgba(0,0,0,.06)}
   .tl-it + .tl-it::before{display:none}
-  .tl-it .ico{width:66px;height:66px;border-radius:18px;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 30%,transparent)}
+  .tl-it .gi{width:66px;height:66px;border-radius:18px;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 30%,transparent)}
   .tl-it .nm{font-size:19px;white-space:normal;line-height:1.2}
   .tl-it .sb{font-size:14px;white-space:normal;line-height:1.35;margin-top:4px}
 }
@@ -376,10 +376,77 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 /* Lebar sederhana (Tab A11 potret/landskap): kad 3 lajur, ikon di atas teks supaya nama tidak terpotong */
 @container (min-width:560px) and (max-width:759px){
   .tl-it{grid-template-columns:minmax(0,1fr);row-gap:12px;align-items:start;padding:18px 16px 18px}
-  .tl-it .ico{width:58px;height:58px;border-radius:16px}
+  .tl-it .gi{width:58px;height:58px;border-radius:16px}
   .tl-it .chev{position:absolute;top:20px;right:12px}
-  .tl-qc .ico{width:64px;height:64px}
+  .tl-qc .gi{width:64px;height:64px}
   .tl-qc .nm{font-size:20px}
   .tl-qc .sb{font-size:14px}
 }
 .tl-it:has(.pin) .chev,.tl-qc:has(.pin) .chev{visibility:hidden}
+
+/* ===== Today gaya sama dengan Tools (Wan 9 Dec 01:15) ===== */
+.tl-eyebrow{position:relative;z-index:1;margin:14px 0 -8px;font-size:13px;font-weight:600;color:#86868b;text-transform:uppercase;letter-spacing:.04em}
+.tl-hero:has(.tl-eyebrow) .tl-title{font-size:28px}
+.td-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.td-st{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:14px 12px 14px 14px;border-radius:22px;min-height:132px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,#fff) 0%,color-mix(in srgb,var(--c) 5%,#fff) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 18px color-mix(in srgb,var(--c) 14%,transparent);transition:transform .15s}
+.td-st:active{transform:scale(.97)}
+.td-ic{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 10px color-mix(in srgb,var(--c) 40%,transparent)}
+.td-ic svg.i{width:19px;height:19px;stroke-width:2}
+.td-st b{margin-top:auto;font-size:36px;line-height:1;font-weight:800;letter-spacing:-.03em;color:color-mix(in srgb,var(--c) 88%,#000)}
+.td-lb{font-size:13px;font-weight:600;color:#3a3a3c;line-height:1.25;margin-top:6px}
+.td-st .chev{position:absolute;top:16px;right:10px;color:color-mix(in srgb,var(--c) 80%,#000)}
+.td-st .chev svg.i{width:18px;height:18px}
+.td-list{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.05)}
+.td-list .row{min-height:66px;padding:12px 16px}
+.td-list .row + .row::before{left:64px}
+.tl-page .notice{background:#fff;border-radius:16px;margin:6px 0 0;box-shadow:0 0 0 .5px rgba(0,0,0,.05)}
+@container (min-width:560px){
+  .tl-hero:has(.tl-eyebrow) .tl-title{font-size:46px;line-height:1.04}
+  .tl-eyebrow{margin-top:22px;font-size:14px}
+  .td-stats{gap:16px}
+  .td-st{min-height:150px;padding:20px 18px;border-radius:26px}
+  .td-ic{width:44px;height:44px}
+  .td-ic svg.i{width:24px;height:24px}
+  .td-st b{font-size:48px}
+  .td-lb{font-size:16px}
+  .td-list{border-radius:24px}
+}
+
+/* ===== Ikut mockup 100% (Wan 9 Dec 01:19): ikon glyph rata, latar kelabu lembut, tab bar telefon melekat bawah ===== */
+:root{--bg:#f2f3f6}
+.master{background:radial-gradient(120% 60% at 50% 0%,#fff 0%,rgba(255,255,255,0) 60%),var(--bg)}
+.tl-hero{background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.6) 60%,rgba(255,255,255,0) 100%)}
+.gi{width:46px;height:46px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c)}
+.gi svg{width:58%;height:58%;fill:currentColor;display:block}
+/* Kad (Quick Access, kad skrin lebar): squircle gradien, glyph putih */
+.tl-qc .gi{color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 62%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 82%,#000) 100%);
+  box-shadow:0 8px 18px color-mix(in srgb,var(--c) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+.tl-it .gi{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 10%,transparent)}
+.tl-qc .chev{color:color-mix(in srgb,var(--c) 75%,#000)}
+.tl-it .chev{color:#8e8e93}
+.tl-search{background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.07),0 6px 16px rgba(0,0,0,.05)}
+.tl-list{box-shadow:0 0 0 1px rgba(0,0,0,.04),0 8px 22px rgba(0,0,0,.06)}
+.tl-qc{box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 8px 22px color-mix(in srgb,var(--c) 16%,transparent)}
+.tl-edit .pen{display:none}
+.tl-h h2{font-weight:800}
+/* Telefon: tab bar putih melekat di bawah, bucu atas bulat, tab aktif pil biru muda */
+.tabbar{left:0;right:0;bottom:0;border-radius:26px 26px 0 0;padding:8px calc(var(--sar) + 10px) calc(var(--sab) + 8px) calc(var(--sal) + 10px);
+  background:rgba(255,255,255,.94);box-shadow:0 -1px 0 rgba(0,0,0,.04),0 -8px 24px rgba(0,0,0,.06)}
+.tab{padding:8px 0 7px;border-radius:18px}
+@container (min-width:560px){
+  .tl-qc .gi{width:78px;height:78px;border-radius:20px}
+  .tl-it .gi{width:64px;height:64px;border-radius:18px;color:#fff;
+    background:linear-gradient(160deg,color-mix(in srgb,var(--c) 62%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 82%,#000) 100%);
+    box-shadow:0 8px 18px color-mix(in srgb,var(--c) 32%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+  .tl-edit .pen{display:block}
+  .tl-it .chev{color:#3a3a3c}
+}
+@container (min-width:560px) and (max-width:759px){.tl-it .gi{width:58px;height:58px;border-radius:16px}}
+/* Skrin lebar: tab bar terapung semula (mockup kedua) */
+@media (min-width:560px){
+  .tabbar{left:50%;right:auto;bottom:calc(var(--sab) + 12px);border-radius:28px;padding:8px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.1)}
+}

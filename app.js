@@ -26,6 +26,9 @@ const P = {
   wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.5 9.5c0 2.5 2.5 5 5 5l1-1.5-2-1-1 .8a4 4 0 0 1-2.3-2.3l.8-1-1-2z"/>',
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
+  carf: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5 11l1.6-4.3A2 2 0 0 1 8.5 5.4h7a2 2 0 0 1 1.9 1.3L19 11h.5a1.5 1.5 0 0 1 1.5 1.5V17a1 1 0 0 1-1 1h-1v1.5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V18H8.5v1.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V18H4a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 4.5 11zM7.3 11h9.4l-1.1-3.2a.9.9 0 0 0-.85-.6h-5.5a.9.9 0 0 0-.85.6zM5.65 14.6a1.35 1.35 0 1 0 2.7 0a1.35 1.35 0 1 0 -2.7 0zM15.65 14.6a1.35 1.35 0 1 0 2.7 0a1.35 1.35 0 1 0 -2.7 0z"/>',
+  folderf: '<path fill="currentColor" stroke="none" d="M2.5 6.5A2 2 0 0 1 4.5 4.5h4.6l2.2 2.4h8.2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2z"/><path stroke="#fff" stroke-width="1.6" d="M2.5 10.2h19"/>',
+  bank: '<path d="M3 9.5L12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4.1-5.8 7.5-5.8s6.3 2 7.5 5.8"/>',
   layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/>',
@@ -37,14 +40,28 @@ const TOOLS = [
   { id: "loan", name: "Loan Calculator", sub: "Calculate monthly instalment", path: "toyota-loan-calculator/", group: "sell", color: "#0a84ff", icon: "calc" },
   { id: "breakdown", name: "Payment Breakdown", sub: "Full cost list for the customer", path: "car-payment-breakdown/", group: "sell", color: "#34c759", icon: "receipt" },
   { id: "pricelist", name: "Price List", sub: "Every Toyota variant, updated daily", path: "toyota-price-list/", group: "sell", color: "#ff3b30", icon: "tag" },
-  { id: "bankref", name: "Bank Reference Form", sub: "Required information for the bank", path: "maklumat-pelanggan/", group: "paper", color: "#5856d6", icon: "id", share: true },
-  { id: "vso", name: "VSO Order", sub: "Vehicle sales order", path: "vso-order/", group: "paper", color: "#30b0c7", icon: "doc" },
-  { id: "ehak", name: "Request e-Hak Letter", sub: "Letter to the bank for e-Hakmilik", path: "e-Hak/", group: "paper", color: "#a2845e", icon: "seal" },
-  { id: "sacalc", name: "SA & Broker Comm Claim", sub: "Commission claim form", path: "sa-calculation-form/", group: "paper", color: "#ff9500", icon: "clip" },
-  { id: "followup", name: "Follow Up Cust", sub: "Customers, status and reminders", path: "Follow-Up-Customer/", group: "cust", color: "#af52de", icon: "bell" }
+  { id: "bankref", name: "Bank Reference Form", sub: "Required information for the bank", path: "maklumat-pelanggan/", group: "paper", color: "#7c4dff", icon: "id", share: true },
+  { id: "vso", name: "VSO Order", sub: "Vehicle sales order", path: "vso-order/", group: "paper", color: "#0a7cff", icon: "doc" },
+  { id: "ehak", name: "Request e-Hak Letter", sub: "Letter to the bank for e-Hakmilik", path: "e-Hak/", group: "paper", color: "#f0a020", icon: "seal" },
+  { id: "sacalc", name: "SA & Broker Comm Claim", sub: "Commission claim form", path: "sa-calculation-form/", group: "paper", color: "#ff8a00", icon: "clip" },
+  { id: "followup", name: "Follow Up Cust", sub: "Customers, status and reminders", path: "Follow-Up-Customer/", group: "cust", color: "#a64ee8", icon: "bell" }
 ];
 const GROUPS = [["cust", "Customers"], ["sell", "Sell"], ["paper", "Paperwork"]];
 const tool = id => TOOLS.find(t => t.id === id);
+/* Ikon glyph rata ikut mockup Wan (9 Dec 01:19): bentuk putih atas squircle gradien (kad), atau glyph berwarna atas petak pucat (baris telefon). */
+const rr = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 1 ${r} -${r}z`;
+const circ = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 -${2 * r} 0z`;
+const GLYPH = {
+  followup: `<path d="M12 2.4a1.5 1.5 0 0 1 1.5 1.5v.7a6.6 6.6 0 0 1 5.1 6.4v4.2l1.9 2.4v1.1h-17v-1.1l1.9-2.4V11a6.6 6.6 0 0 1 5.1-6.4v-.7A1.5 1.5 0 0 1 12 2.4zM9.4 20h5.2a2.6 2.6 0 0 1-5.2 0z"/>`,
+  loan: `<path fill-rule="evenodd" d="${rr(5, 2, 14, 20, 3)}${rr(7.6, 4.6, 8.8, 4, 1)}${[12, 15.4, 18.8].map(y => [8.9, 12, 15.1].map(x => circ(x, y, 1.15)).join("")).join("")}"/>`,
+  vso: `<path fill-rule="evenodd" d="M5 11l1.6-4.3A2 2 0 0 1 8.5 5.4h7a2 2 0 0 1 1.9 1.3L19 11h.5a1.5 1.5 0 0 1 1.5 1.5V17a1 1 0 0 1-1 1h-1v1.5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V18H8.5v1.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V18H4a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 4.5 11zM7.3 11h9.4l-1.1-3.2a.9.9 0 0 0-.85-.6h-5.5a.9.9 0 0 0-.85.6z${circ(7, 14.6, 1.35)}${circ(17, 14.6, 1.35)}${rr(10, 14, 4, 1.4, .7)}"/>`,
+  breakdown: `<path fill-rule="evenodd" d="M5 3h14v18l-2.33-1.5L14.33 21 12 19.5 9.67 21l-2.34-1.5L5 21z${rr(8, 7, 8, 1.7, .85)}${rr(8, 10.6, 8, 1.7, .85)}${rr(8, 14.2, 5, 1.7, .85)}"/>`,
+  pricelist: `<path fill-rule="evenodd" d="M3 4.5A1.5 1.5 0 0 1 4.5 3h7.4a1.5 1.5 0 0 1 1.06.44l7.6 7.6a1.5 1.5 0 0 1 0 2.12l-7.4 7.4a1.5 1.5 0 0 1-2.12 0l-7.6-7.6A1.5 1.5 0 0 1 3 11.9z${circ(7.6, 7.6, 1.7)}"/>`,
+  ehak: `<path d="M12 2.3l9.5 5v1.9h-19V7.3z"/><path d="${rr(4.4, 10.6, 2.4, 7, .5)}${rr(8.5, 10.6, 2.4, 7, .5)}${rr(13.1, 10.6, 2.4, 7, .5)}${rr(17.2, 10.6, 2.4, 7, .5)}${rr(2.5, 18.6, 19, 2.6, .7)}"/>`,
+  bankref: `<path fill-rule="evenodd" d="${rr(2, 4.5, 20, 15, 3)}${circ(8, 10.2, 2.3)}M4.8 16.4c.4-2.1 1.7-3.2 3.2-3.2s2.8 1.1 3.2 3.2z${rr(13.3, 8.9, 6, 1.8, .9)}${rr(13.3, 12.9, 4.4, 1.8, .9)}"/>`,
+  sacalc: `<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></g>`
+};
+const gico = t => `<span class="gi" style="--c:${t.color}"><svg viewBox="0 0 24 24" aria-hidden="true">${GLYPH[t.id] || P[t.icon]}</svg></span>`;
 /* Ikon app gaya Apple (Codex, icons/apps/<id>.png); ikon garis kekal di bawah sebagai sandaran jika PNG gagal. */
 const icoBox = (t, sm) => `<span class="ico${sm ? " sm" : ""}" style="background:${t.color}">${ic(t.icon)}<img src="icons/apps/${t.id}.png" alt="" draggable="false" onerror="this.remove()"></span>`;
 
@@ -160,7 +177,7 @@ addEventListener("popstate", e => {
   render();
 });
 function setTab(t) {
-  const d = S.stack.length; if (t === "tools") heroAnim = true; S.tab = t; S.stack = []; S.q = ""; S.edit = false; save();
+  const d = S.stack.length; if (t === "tools" || t === "today") heroAnim = true; S.tab = t; S.stack = []; S.q = ""; S.edit = false; save();
   if (d) backTo(0);
   render(); $("masterScroll").scrollTop = 0;
 }
@@ -183,31 +200,33 @@ const notice = () => DEMO ? `<div class="notice">Demo customers for preview. You
 const searchBox = ph => `<label class="search">${ic("search")}<input id="q" type="search" placeholder="${ph}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"></label>`;
 function matches(c, q) { q = q.toLowerCase(); return [c.name, c.phone, c.model, c.variant, c.colour].some(v => String(v || "").toLowerCase().includes(q)); }
 
+/* Today gaya sama dengan Tools (Wan 9 Dec 01:15): kepala + foto, kad Today berwarna, Quick Access, senarai follow up. */
 function viewToday() {
   const now = new Date(), h = now.getHours();
   const hi0 = h < 12 ? "Good morning" : h < 19 ? "Good afternoon" : "Good evening";
-  const u = window.HubAccount && HubAccount.user(), hi = u && u.owner ? hi0 + ", Wan" : hi0;
+  const u = window.HubAccount && HubAccount.user(), owner = u && u.owner;
   const n = k => CUST.filter(FILTERS.find(f => f[0] === k)[2]).length;
   const due = CUST.filter(dueToday).sort((a, b) => a.followUp.localeCompare(b.followUp));
+  const date = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const desc = due.length ? `${due.length} follow up${due.length > 1 ? "s" : ""} waiting today. Let's close some deals.` : "No follow ups due today. You're all caught up.";
+  const head = hubHero(`${hi0},${owner ? "<br>Wan." : ""}`, `<span class="ph">Productivity Hub</span><span class="wd">Wan Jasni Productivity Hub</span>`, desc, date) +
+    `<label class="search tl-search">${ic("search")}<input id="q" type="search" placeholder="Search customer, model or tool…" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"></label>`;
   if (S.q) {
     const cs = CUST.filter(c => matches(c, S.q)), ts = TOOLS.filter(t => (t.name + " " + t.sub).toLowerCase().includes(S.q.toLowerCase()));
-    return `<p class="eyebrow">${now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p><h1 class="title">${hi}.</h1>${searchBox("Customer, model or tool")}
-      ${cs.length ? `<p class="group-label">Customers</p><div class="list">${cs.map(custRow).join("")}</div>` : ""}
-      ${ts.length ? `<p class="group-label">Tools</p><div class="list">${ts.map(toolRow).join("")}</div>` : ""}
+    return head + `${notice()}
+      ${cs.length ? `<div class="tl-h"><h2>${ic("users", "hi")}Customers</h2></div><div class="td-list">${cs.map(custRow).join("")}</div>` : ""}
+      ${ts.length ? `<div class="tl-h"><h2>${ic("grid", "hi")}Tools</h2></div><div class="tl-list">${ts.map(t => tlItem(t, "tl-it", [])).join("")}</div>` : ""}
       ${!cs.length && !ts.length ? `<p class="empty">Nothing matches “${esc(S.q)}”.</p>` : ""}`;
   }
-  return `<div class="eyebrow-row"><p class="eyebrow">${now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p>${acctBtn()}</div>
-    <h1 class="title">${hi}.</h1>${notice()}${searchBox("Customer, model or tool")}
-    <h2 class="h2">Today</h2>
-    <div class="stats">
-      <button class="stat" data-filter="due"><b style="color:var(--warn)">${n("due")}</b><span>Follow up due</span></button>
-      <button class="stat" data-filter="bank"><b style="color:var(--accent)">${n("bank")}</b><span>Waiting bank</span></button>
-      <button class="stat" data-filter="ehak"><b style="color:var(--ok)">${n("ehak")}</b><span>Ready for e&#8209;Hak</span></button>
-    </div>
-    <h2 class="h2">Quick tools <a data-tab="tools">All tools</a></h2>
-    ${cards(["loan", "pricelist", "breakdown", "vso"])}
-    <h2 class="h2">Follow up today <a data-filter="due">See all</a></h2>
-    ${due.length ? `<div class="list">${due.slice(0, 5).map(custRow).join("")}</div>` : `<p class="empty">You're all caught up.</p>`}`;
+  const stat = (k, c, icon, label) => `<button class="td-st" data-filter="${k}" style="--c:${c}"><span class="td-ic">${ic(icon)}</span><b>${n(k)}</b><span class="td-lb">${label}</span><span class="chev">${ic("right")}</span></button>`;
+  const quick = quickIds();
+  return head + notice() + `
+    <div class="tl-h"><h2>${ic("home", "hi")}Today</h2></div>
+    <div class="td-stats">${stat("due", "#ff9500", "bell", "Follow up due")}${stat("bank", "#0a7cff", "bank", "Waiting bank")}${stat("ehak", "#34c759", "seal", "Ready for e&#8209;Hak")}</div>
+    ${quick.length ? `<div class="tl-h"><h2>${ic("layers", "hi")}Quick Access</h2><button class="tl-edit" data-tab="tools">All tools${ic("right")}</button></div>
+    <div class="tl-quick">${quick.map(id => tlItem(tool(id), "tl-qc", quick)).join("")}</div>` : ""}
+    <div class="tl-h"><h2>${ic("users", "hi")}Follow up today</h2><button class="tl-edit" data-filter="due">See all${ic("right")}</button></div>
+    ${due.length ? `<div class="td-list">${due.slice(0, 5).map(custRow).join("")}</div>` : `<p class="empty">You're all caught up.</p>`}`;
 }
 /* Butang akaun: huruf awal + titik status backup Drive */
 function acctBtn() {
@@ -237,8 +256,8 @@ const QUICK_KEY = "hub.quick";
 /* Foto Wan berpeluk tubuh meluncur masuk: bila SA Hub dibuka, tekan tab Tools, atau kembali ke Tools dari app (Wan 9 Dec 01:00). */
 let heroAnim = true;
 const SECTIONS = [
-  { id: "sales", name: "Sales & Customer", icon: "car", tools: ["followup", "loan", "vso", "breakdown", "pricelist"] },
-  { id: "docs", name: "Documents & Admin", icon: "folder", tools: ["ehak", "bankref", "sacalc"] }
+  { id: "sales", name: "Sales & Customer", icon: "carf", tools: ["followup", "loan", "vso", "breakdown", "pricelist"] },
+  { id: "docs", name: "Documents & Admin", icon: "folderf", tools: ["ehak", "bankref", "sacalc"] }
 ];
 function quickIds() {
   let q = null;
@@ -256,27 +275,35 @@ const TNAME = { followup: "Follow Up Customer" };
 function tlItem(t, kind, quick) {
   const top = S.stack[S.stack.length - 1], sel = top && top.type === "tool" && top.id === t.id ? " sel" : "";
   const on = quick.includes(t.id), pin = S.edit ? `<span class="pin${on ? " on" : ""}" aria-hidden="true">${on ? "−" : "+"}</span>` : "";
-  return `<button class="${kind}${sel}" ${S.edit ? `data-pin="${t.id}"` : `data-tool="${t.id}"`} style="--c:${t.color}">${icoBox(t)}` +
+  return `<button class="${kind}${sel}" ${S.edit ? `data-pin="${t.id}"` : `data-tool="${t.id}"`} style="--c:${t.color}">${gico(t)}` +
     `<span class="tx"><span class="nm">${TNAME[t.id] || t.name}</span><span class="sb">${t.sub}</span></span><span class="chev">${ic("right")}</span>${pin}</button>`;
 }
-function viewTools() {
-  const q = S.q.toLowerCase(), hit = id => { const t = tool(id); return !q || (t.name + " " + (TNAME[id] || "") + " " + t.sub).toLowerCase().includes(q); };
-  const quick = quickIds(), u = window.HubAccount && HubAccount.user(), due = CUST.filter(dueToday).length;
-  const qa = quick.filter(hit);
-  const secs = SECTIONS.map(s => ({ ...s, ids: s.tools.filter(id => !quick.includes(id) && hit(id)) })).filter(s => s.ids.length);
+/* Kepala gaya Toyota + apple.com, dikongsi Today dan Tools: logo, loceng + profil, tajuk, foto Wan meluncur masuk. */
+function hubHero(title, sub, desc, eyebrow) {
+  const u = window.HubAccount && HubAccount.user(), due = CUST.filter(dueToday).length;
   const anim = heroAnim; heroAnim = false;
   return `<header class="tl-hero${anim ? " anim" : ""}">
       <div class="tl-top"><img class="tl-logo" src="img/toyota-logo.svg" alt="Toyota">
         <span class="tl-btns"><button class="tl-rb" data-tool="followup" aria-label="Follow up due">${ic("bell")}${due ? `<i class="tl-dot"></i>` : ""}</button>` +
         (u ? `<button class="tl-rb" data-acct aria-label="Account and backup">${ic("user")}<span class="sdot ${HubAccount.status()}"></span></button>` : "") + `</span></div>
-      <h1 class="tl-title"><span class="ph">Wan Jasni</span><span class="wd">Tools</span></h1>
-      <p class="tl-sub"><span class="ph">Productivity Hub</span><span class="wd">Wan Jasni Productivity Hub</span></p>
+      ${eyebrow ? `<p class="tl-eyebrow">${eyebrow}</p>` : ""}
+      <h1 class="tl-title">${title}</h1>
+      <p class="tl-sub">${sub}</p>
       <span class="tl-bar"></span>
-      <p class="tl-desc">Your daily tools to manage leads, sales and customers, all in one place.</p>
+      <p class="tl-desc">${desc}</p>
       <img class="tl-me" src="img/wan-arms.webp" alt="" draggable="false">
-    </header>
+    </header>`;
+}
+function viewTools() {
+  const q = S.q.toLowerCase(), hit = id => { const t = tool(id); return !q || (t.name + " " + (TNAME[id] || "") + " " + t.sub).toLowerCase().includes(q); };
+  const quick = quickIds();
+  const qa = quick.filter(hit);
+  const secs = SECTIONS.map(s => ({ ...s, ids: s.tools.filter(id => !quick.includes(id) && hit(id)) })).filter(s => s.ids.length);
+  return hubHero(`<span class="ph">Wan Jasni</span><span class="wd">Tools</span>`,
+      `<span class="ph">Productivity Hub</span><span class="wd">Wan Jasni Productivity Hub</span>`,
+      "Your daily tools to manage leads, sales and customers — all in one place.") + `
     <label class="search tl-search">${ic("search")}<input id="q" type="search" placeholder="Search tools, e.g. loan calculator, VSO order…" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"></label>
-    ${qa.length || S.edit ? `<div class="tl-h"><h2>${ic("layers", "hi")}Quick Access</h2><button class="tl-edit" data-qedit>${S.edit ? "Done" : ic("pencil") + "Edit"}</button></div>
+    ${qa.length || S.edit ? `<div class="tl-h"><h2>${ic("layers", "hi")}Quick Access</h2><button class="tl-edit" data-qedit>${S.edit ? "Done" : ic("pencil", "pen") + "Edit"}</button></div>
     ${S.edit ? `<p class="tl-hint">Tap a tool to add it to Quick Access (+) or take it out (−).</p>` : ""}
     <div class="tl-quick">${qa.map(id => tlItem(tool(id), "tl-qc", quick)).join("") || `<p class="empty">Nothing pinned yet. Tap a tool with + below.</p>`}</div>` : ""}
     ${secs.map(s => `<div class="tl-h"><h2>${ic(s.icon, "hi")}${s.name}</h2></div><div class="tl-list">${s.ids.map(id => tlItem(tool(id), "tl-it", quick)).join("")}</div>`).join("")}
@@ -361,7 +388,7 @@ function renderMaster() {
   const v = { today: viewToday, customers: viewCustomers, tools: viewTools, models: viewModels }[S.tab] || viewToday;
   const focused = document.activeElement && document.activeElement.id === "q", pos = focused ? document.activeElement.selectionStart : 0;
   $("masterScroll").innerHTML = v();
-  $("masterScroll").classList.toggle("tl-page", S.tab === "tools");
+  $("masterScroll").classList.toggle("tl-page", S.tab === "tools" || S.tab === "today");
   if (focused) { const q = $("q"); q.focus(); q.setSelectionRange(pos, pos); }
   const tabs = TABS.map(t => `<button class="tab${t.id === S.tab ? " on" : ""}" data-tab="${t.id}">${ic(t.icon)}${t.name}</button>`).join("");
   $("tabbar").innerHTML = tabs;
