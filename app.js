@@ -290,7 +290,7 @@ function hubHero(title, sub, desc, eyebrow) {
       <h1 class="tl-title">${title}</h1>
       <p class="tl-sub">${sub}</p>
       <span class="tl-bar"></span>
-      <p class="tl-desc">${desc}</p>
+      ${desc ? `<p class="tl-desc">${desc}</p>` : ""}
       <img class="tl-me" src="img/wan-arms.webp" alt="" draggable="false">
     </header>`;
 }
@@ -300,8 +300,7 @@ function viewTools() {
   const qa = quick.filter(hit);
   const secs = SECTIONS.map(s => ({ ...s, ids: s.tools.filter(id => !quick.includes(id) && hit(id)) })).filter(s => s.ids.length);
   return hubHero(`<span class="ph">Wan Jasni</span><span class="wd">Tools</span>`,
-      `<span class="ph">Productivity Hub</span><span class="wd">Wan Jasni Productivity Hub</span>`,
-      "Your daily tools to manage leads, sales and customers — all in one place.") + `
+      `<span class="ph">Productivity Hub</span><span class="wd">Wan Jasni Productivity Hub</span>`, "") + `
     <label class="search tl-search">${ic("search")}<input id="q" type="search" placeholder="Search tools, e.g. loan calculator, VSO order…" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"></label>
     ${qa.length || S.edit ? `<div class="tl-h"><h2>${ic("layers", "hi")}Quick Access</h2><button class="tl-edit" data-qedit>${S.edit ? "Done" : ic("pencil", "pen") + "Edit"}</button></div>
     ${S.edit ? `<p class="tl-hint">Tap a tool to add it to Quick Access (+) or take it out (−).</p>` : ""}
