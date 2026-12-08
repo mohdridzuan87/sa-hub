@@ -265,7 +265,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   background:radial-gradient(70% 60% at 30% 70%,#ff2a3a 0%,#e3001b 45%,#c70017 70%);transform:rotate(-24deg)}
 .tl-hero::after{content:"";position:absolute;z-index:-1;right:-52%;top:-10%;width:118%;height:92%;border-radius:50%;
   border-left:34px solid rgba(255,255,255,.85);border-bottom:10px solid rgba(255,255,255,.5);filter:blur(5px);transform:rotate(-24deg)}
-.tl-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.tl-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .tl-logo{height:30px;width:auto;display:block}
 .tl-btns{display:flex;gap:10px}
 .tl-rb{position:relative;width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
@@ -277,7 +277,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .tl-sub{position:relative;z-index:1;margin:4px 0 0;font-size:21px;color:#6e6e73;letter-spacing:-.01em}
 .tl-bar{display:block;width:38px;height:4px;border-radius:2px;background:var(--red);margin:14px 0 12px}
 .tl-desc{position:relative;z-index:1;margin:0;font-size:14px;line-height:1.4;color:#1d1d1f;max-width:48%}
-.tl-car{position:absolute;z-index:0;right:-18px;bottom:6px;width:62%;max-width:300px;filter:drop-shadow(0 14px 14px rgba(0,0,0,.22));pointer-events:none;-webkit-user-drag:none}
+/* Foto Wan berpeluk tubuh di kanan kepala, potong di pinggang dan pudar ke bawah */
+.tl-me{position:absolute;z-index:0;right:-6px;bottom:0;height:calc(100% - var(--sat) - 70px);max-height:330px;width:auto;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.18));pointer-events:none;-webkit-user-drag:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,#000 82%,transparent 100%)}
+@keyframes meIn{from{transform:translateX(70%);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+.tl-hero.anim .tl-me{animation:meIn .75s cubic-bezier(.22,1,.36,1) .05s both}
+@media (prefers-reduced-motion:reduce){.tl-hero.anim .tl-me{animation:none}}
 .tl-title .wd,.tl-sub .wd{display:none}
 
 /* Carian */
@@ -330,7 +336,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   .tl-title{font-size:56px;line-height:1;margin-top:22px;letter-spacing:-.035em}
   .tl-sub{font-size:22px;margin-top:8px}
   .tl-bar{width:48px;margin:16px 0 0}
-  .tl-car{right:2%;bottom:auto;top:calc(var(--sat) + 4px);width:42%;max-width:420px}
+  .tl-hero{min-height:280px}
+  .tl-me{right:7%;max-height:none;height:calc(100% - var(--sat) - 8px)}
   .tl-search{height:58px;margin-top:4px}
   .tl-h{margin:26px 4px 12px}
   .tl-h h2{font-size:26px}
@@ -365,7 +372,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   .tl-hero{min-height:0;padding-bottom:16px}
   .tl-title{font-size:44px;margin-top:14px}
   .tl-sub{font-size:19px}
-  .tl-car{width:36%}
+  .tl-hero{min-height:230px}
   .tl-h{margin-top:18px}
 }
 /* Lebar sederhana (Tab A11 potret/landskap): kad 3 lajur, ikon di atas teks supaya nama tidak terpotong */

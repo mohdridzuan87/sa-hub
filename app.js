@@ -156,10 +156,11 @@ addEventListener("popstate", e => {
     if (d > closing.depth) { stepBack(); return; }
     clearTimeout(closing.t); closing = null;
   }
-  if (S.stack.length > d) S.stack.length = d; render();
+  if (S.stack.length > d) { S.stack.length = d; if (!d) heroAnim = true; }
+  render();
 });
 function setTab(t) {
-  const d = S.stack.length; S.tab = t; S.stack = []; S.q = ""; S.edit = false; save();
+  const d = S.stack.length; if (t === "tools") heroAnim = true; S.tab = t; S.stack = []; S.q = ""; S.edit = false; save();
   if (d) backTo(0);
   render(); $("masterScroll").scrollTop = 0;
 }
@@ -233,6 +234,8 @@ const cards = ids => `<div class="cards">${ids.map(id => appCard(tool(id))).join
 /* Tools gaya Toyota (Wan 9 Dec 2026, ikut mockup): kepala dengan logo Toyota + Corolla Cross, Quick Access (boleh Edit),
    Sales & Customer, Documents & Admin. Telefon: senarai baris. Skrin lebar (Honor dalam, Tab A11): kad 3 lajur. */
 const QUICK_KEY = "hub.quick";
+/* Foto Wan berpeluk tubuh meluncur masuk: bila SA Hub dibuka, tekan tab Tools, atau kembali ke Tools dari app (Wan 9 Dec 01:00). */
+let heroAnim = true;
 const SECTIONS = [
   { id: "sales", name: "Sales & Customer", icon: "car", tools: ["followup", "loan", "vso", "breakdown", "pricelist"] },
   { id: "docs", name: "Documents & Admin", icon: "folder", tools: ["ehak", "bankref", "sacalc"] }
@@ -261,7 +264,8 @@ function viewTools() {
   const quick = quickIds(), u = window.HubAccount && HubAccount.user(), due = CUST.filter(dueToday).length;
   const qa = quick.filter(hit);
   const secs = SECTIONS.map(s => ({ ...s, ids: s.tools.filter(id => !quick.includes(id) && hit(id)) })).filter(s => s.ids.length);
-  return `<header class="tl-hero">
+  const anim = heroAnim; heroAnim = false;
+  return `<header class="tl-hero${anim ? " anim" : ""}">
       <div class="tl-top"><img class="tl-logo" src="img/toyota-logo.svg" alt="Toyota">
         <span class="tl-btns"><button class="tl-rb" data-tool="followup" aria-label="Follow up due">${ic("bell")}${due ? `<i class="tl-dot"></i>` : ""}</button>` +
         (u ? `<button class="tl-rb" data-acct aria-label="Account and backup">${ic("user")}<span class="sdot ${HubAccount.status()}"></span></button>` : "") + `</span></div>
@@ -269,7 +273,7 @@ function viewTools() {
       <p class="tl-sub"><span class="ph">Productivity Hub</span><span class="wd">Toyota Sales Advisor Productivity Hub</span></p>
       <span class="tl-bar"></span>
       <p class="tl-desc">Your daily tools to manage leads, sales and customers, all in one place.</p>
-      <img class="tl-car" src="img/hero-corolla-cross.webp" alt="" draggable="false">
+      <img class="tl-me" src="img/wan-arms.webp" alt="" draggable="false">
     </header>
     <label class="search tl-search">${ic("search")}<input id="q" type="search" placeholder="Search tools, e.g. loan calculator, VSO order…" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"></label>
     ${qa.length || S.edit ? `<div class="tl-h"><h2>${ic("layers", "hi")}Quick Access</h2><button class="tl-edit" data-qedit>${S.edit ? "Done" : ic("pencil") + "Edit"}</button></div>
@@ -410,7 +414,7 @@ document.addEventListener("input", e => { if (e.target.id === "q") { S.q = e.tar
 /* Data Follow Up Cust berubah (dalam iframe atau tab lain): muat semula senarai. */
 const refresh = () => { CUST = loadCustomers(); render(); };
 addEventListener("storage", e => { if (e.key === "fuc.data") refresh(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { heroAnim = true; refresh(); } });
 wide.addEventListener("change", render);
 addEventListener("hub-account", () => renderMaster());
 
