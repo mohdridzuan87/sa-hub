@@ -209,7 +209,7 @@ function viewToday() {
   const due = CUST.filter(dueToday).sort((a, b) => a.followUp.localeCompare(b.followUp));
   const date = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   const desc = due.length ? `${due.length} follow up${due.length > 1 ? "s" : ""} waiting today. Let's close some deals.` : "No follow ups due today. You're all caught up.";
-  const head = hubHero(`${hi0},${owner ? "<br>Wan." : ""}`, `<span class="ph">Productivity Hub</span><span class="wd">Wan Jasni Productivity Hub</span>`, desc, date) +
+  const head = hubHero(`${hi0},${owner ? " <br>Wan." : ""}`, `<span class="ph">Productivity Hub</span><span class="wd">Wan Jasni Productivity Hub</span>`, desc, date) +
     `<label class="search tl-search">${ic("search")}<input id="q" type="search" placeholder="Search customer, model or tool…" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"></label>`;
   if (S.q) {
     const cs = CUST.filter(c => matches(c, S.q)), ts = TOOLS.filter(t => (t.name + " " + t.sub).toLowerCase().includes(S.q.toLowerCase()));
@@ -271,7 +271,7 @@ function togglePin(id) {
   if (window.HubAccount) HubAccount.changed();
   renderMaster();
 }
-const TNAME = { followup: "Follow Up Customer" };
+const TNAME = { followup: "Follow Up Customer", vso: "Create VSO" };
 function tlItem(t, kind, quick) {
   const top = S.stack[S.stack.length - 1], sel = top && top.type === "tool" && top.id === t.id ? " sel" : "";
   const on = quick.includes(t.id), pin = S.edit ? `<span class="pin${on ? " on" : ""}" aria-hidden="true">${on ? "−" : "+"}</span>` : "";
@@ -388,7 +388,7 @@ function renderMaster() {
   const focused = document.activeElement && document.activeElement.id === "q", pos = focused ? document.activeElement.selectionStart : 0;
   $("masterScroll").innerHTML = v();
   $("masterScroll").classList.toggle("tl-page", S.tab === "tools" || S.tab === "today");
-  $("masterScroll").classList.toggle("tl-fit", S.tab === "tools");
+  $("masterScroll").classList.toggle("tl-fit", S.tab === "tools" || S.tab === "today");
   if (focused) { const q = $("q"); q.focus(); q.setSelectionRange(pos, pos); }
   const tabs = TABS.map(t => `<button class="tab${t.id === S.tab ? " on" : ""}" data-tab="${t.id}">${ic(t.icon)}${t.name}</button>`).join("");
   $("tabbar").innerHTML = tabs;
@@ -402,13 +402,17 @@ function renderMaster() {
 function fitTools() {
   const ms = $("masterScroll");
   if (!ms.classList.contains("tl-fit")) { delete ms.dataset.fit; return; }
+  /* Today: baris follow up yang tidak muat disorok (butang "See all" buka senarai penuh). Tidak semasa mencari. */
+  const rows = S.q ? [] : [...ms.querySelectorAll(".td-list .row")];
+  rows.forEach(r => r.style.display = "");
   const tb = $("tabbar"), tbOn = tb.offsetParent && getComputedStyle(tb).display !== "none";
-  for (let k = 0; k <= 3; k++) {
-    ms.dataset.fit = k;
-    const last = ms.lastElementChild; if (!last) return;
+  const over = () => {
+    const last = ms.lastElementChild; if (!last) return false;
     const lim = (tbOn ? tb.getBoundingClientRect().top : ms.getBoundingClientRect().bottom) - 10;
-    if (last.getBoundingClientRect().bottom + ms.scrollTop <= lim + 0.5 || k === 3) break;
-  }
+    return last.getBoundingClientRect().bottom + ms.scrollTop > lim + 0.5;
+  };
+  for (let k = 0; k <= 3; k++) { ms.dataset.fit = k; if (!over()) return; }
+  for (let i = rows.length - 1; i > 0 && over(); i--) rows[i].style.display = "none";
 }
 let fitRaf = 0;
 addEventListener("resize", () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitTools); });

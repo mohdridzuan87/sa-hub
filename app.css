@@ -518,3 +518,46 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   .tl-fit[data-fit="3"] .tl-it .chev{position:static}
   .tl-fit[data-fit="3"] .tl-it .nm{font-size:16px}
 }
+
+/* ===== Today muat satu skrin juga (Wan 9 Dec 01:31) ===== */
+.tl-fit .td-st{min-height:var(--st)}
+.tl-fit .td-st b{font-size:var(--stb)}
+.tl-fit .td-list .row{min-height:0;padding-top:calc(var(--rp) + 3px);padding-bottom:calc(var(--rp) + 3px)}
+.tl-fit .notice{margin-top:4px}
+@container (max-width:559px){
+  .tl-fit > *{--st:112px;--stb:34px}
+  .tl-fit[data-fit="1"] > *{--st:100px;--stb:31px}
+  .tl-fit[data-fit="2"] > *{--st:90px;--stb:28px}
+  .tl-fit[data-fit="3"] > *{--st:80px;--stb:26px}
+  /* Loceng + profil di bawah kepala: ruang dikhaskan dengan padding bawah */
+  .tl-fit .tl-hero{padding-bottom:62px}
+  .tl-fit .tl-bar{margin:10px 0 0}
+  .tl-fit .tl-desc{margin-top:10px;max-width:calc(100% - 170px)}
+  .tl-fit[data-fit="2"] .tl-desc,.tl-fit[data-fit="3"] .tl-desc{display:none}
+  .tl-fit .tl-me{top:auto;bottom:0;height:min(calc(100% - var(--sat) - 6px),200px)}
+  .tl-fit .tl-eyebrow{margin:calc(var(--hm) + 2px) 0 -6px}
+  .tl-fit .tl-hero:has(.tl-eyebrow) .tl-title{font-size:calc(var(--tt) - 3px)}
+  .tl-fit .td-st{padding:10px 10px 10px 12px;border-radius:20px}
+  .tl-fit .td-ic{width:30px;height:30px}
+  .tl-fit .td-ic svg.i{width:17px;height:17px}
+  .tl-fit .td-st .chev{top:12px}
+  .tl-fit .td-lb{font-size:12.5px;margin-top:4px}
+}
+@container (min-width:560px){
+  .tl-fit > *{--st:136px;--stb:46px}
+  .tl-fit[data-fit="1"] > *{--st:118px;--stb:40px}
+  .tl-fit[data-fit="2"] > *{--st:102px;--stb:34px}
+  .tl-fit[data-fit="3"] > *{--st:88px;--stb:30px}
+  .tl-fit .tl-eyebrow{margin-top:var(--hm)}
+  .tl-fit .tl-hero:has(.tl-eyebrow) .tl-title{font-size:calc(var(--tt) - 10px)}
+  .tl-fit .td-st{padding:14px 16px}
+  .tl-fit[data-fit="2"] .td-st,.tl-fit[data-fit="3"] .td-st{padding:10px 14px}
+}
+/* Paling padat di skrin lebar (Tab A11 landskap): ucapan satu baris, kad stat mendatar */
+@container (min-width:560px){
+  .tl-fit[data-fit="3"] .tl-title br{display:none}
+  .tl-fit[data-fit="3"] .td-st{flex-direction:row;align-items:center;gap:12px;min-height:0;padding:12px 34px 12px 14px}
+  .tl-fit[data-fit="3"] .td-st b{margin-top:0}
+  .tl-fit[data-fit="3"] .td-lb{margin-top:0}
+  .tl-fit[data-fit="3"] .td-st .chev{top:50%;transform:translateY(-50%)}
+}
