@@ -271,7 +271,7 @@ function togglePin(id) {
   if (window.HubAccount) HubAccount.changed();
   renderMaster();
 }
-const TNAME = { followup: "Follow Up Customer", vso: "Create VSO" };
+const TNAME = { followup: "Follow Up Customer", vso: "Create VSO", pricelist: "Price List (Roadshow &amp; Duty)" };
 function tlItem(t, kind, quick) {
   const top = S.stack[S.stack.length - 1], sel = top && top.type === "tool" && top.id === t.id ? " sel" : "";
   const on = quick.includes(t.id), pin = S.edit ? `<span class="pin${on ? " on" : ""}" aria-hidden="true">${on ? "−" : "+"}</span>` : "";
