@@ -129,11 +129,34 @@ function push(item, root) {
   else { S.stack.push(item); history.pushState({ depth: S.stack.length }, ""); }
   render();
 }
-function back() { history.back(); }
-addEventListener("popstate", e => { const d = (e.state && e.state.depth) || 0; if (S.stack.length > d) S.stack.length = d; render(); });
+/* App dalam iframe (cth Follow Up Cust tukar location.hash tiap tab) menambah entri dalam sejarah pelayar yang sama.
+   history.back() sekali hanya undur iframe, jadi "‹ Tools" perlu ditekan banyak kali (Wan 8 Dec 20:37).
+   backTo(): undur berulang kali sehingga entri SA Hub sendiri berubah (popstate di tetingkap utama), lompat entri iframe. */
+let closing = null;
+function backTo(depth) {
+  if (closing) { closing.depth = Math.min(closing.depth, depth); return; }
+  closing = { depth, n: 0, t: 0 };
+  stepBack();
+}
+function stepBack() {
+  if (!closing) return;
+  clearTimeout(closing.t);
+  if (++closing.n > 60) { closing = null; return; }
+  history.back();
+  closing.t = setTimeout(stepBack, 350); // iframe tukar halaman penuh (tiada popstate): cuba lagi
+}
+function back() { backTo(Math.max(0, S.stack.length - 1)); }
+addEventListener("popstate", e => {
+  const d = (e.state && e.state.depth) || 0;
+  if (closing) {
+    if (d > closing.depth) { stepBack(); return; }
+    clearTimeout(closing.t); closing = null;
+  }
+  if (S.stack.length > d) S.stack.length = d; render();
+});
 function setTab(t) {
   const d = S.stack.length; S.tab = t; S.stack = []; S.q = ""; S.edit = false; save();
-  if (d) history.go(-d);
+  if (d) backTo(0);
   render(); $("masterScroll").scrollTop = 0;
 }
 const openTool = id => push({ type: "tool", id }, wide.matches && !S.stack.some(x => x.type === "cust"));
@@ -248,7 +271,11 @@ function showFrame(id) {
     const f = document.createElement("iframe");
     f.src = BASE + t.path; f.title = t.name; f.allow = "clipboard-read; clipboard-write; web-share; fullscreen";
     const ld = document.createElement("div"); ld.className = "loading"; ld.textContent = "Loading " + t.name + "…";
-    f.addEventListener("load", () => ld.remove());
+    f.addEventListener("load", () => {
+      ld.remove();
+      // undur dalam iframe semasa backTo(): terus undur lagi (asal sama github.io, jadi boleh dengar)
+      try { f.contentWindow.addEventListener("popstate", () => { if (closing) { clearTimeout(closing.t); closing.t = setTimeout(stepBack, 0); } }); } catch (e) { /* asal lain */ }
+    });
     box.append(ld, f); frames[id] = f;
   }
   for (const k in frames) frames[k].classList.toggle("on", k === id);
