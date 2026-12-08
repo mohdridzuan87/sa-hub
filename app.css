@@ -450,3 +450,71 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @media (min-width:560px){
   .tabbar{left:50%;right:auto;bottom:calc(var(--sab) + 12px);border-radius:28px;padding:8px;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.1)}
 }
+
+/* ===== Tools muat satu skrin (Wan 9 Dec 01:28): tiada huraian app, foto Wan potong paras siku =====
+   fitTools() dalam app.js pilih data-fit 0 (selesa) hingga 3 (padat) ikut tinggi skrin sebenar. */
+.tl-it .sb,.tl-qc .sb{display:none}
+.tl-fit .tl-hero{min-height:0}
+.tl-fit .tl-me{top:calc(var(--sat) + 6px);bottom:auto;height:calc(100% - var(--sat) - 6px);max-height:none;aspect-ratio:520/613;object-fit:cover;object-position:50% 0;
+  -webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 80%,transparent 100%)}
+.tl-fit .tl-search{height:var(--sh);margin:0 0 2px}
+.tl-fit .tl-h{margin-top:var(--hm)}
+.tl-fit .tl-qc{min-height:0;align-items:center}
+.tl-fit .tl-it{min-height:0}
+/* Telefon (Honor skrin luar, iPhone) */
+@container (max-width:559px){
+  .tl-fit > *{--rp:9px;--gi:40px;--hm:18px;--qp:12px;--sh:46px;--tt:31px;--ts:21px}
+  .tl-fit[data-fit="1"] > *{--rp:6px;--gi:36px;--hm:13px;--qp:10px;--sh:44px;--tt:29px;--ts:19px}
+  .tl-fit[data-fit="2"] > *{--rp:4px;--gi:34px;--hm:9px;--qp:8px;--sh:42px;--tt:27px;--ts:18px}
+  .tl-fit[data-fit="3"] > *{--rp:2px;--gi:32px;--hm:6px;--qp:6px;--sh:40px;--tt:25px;--ts:17px}
+  .tl-fit .tl-hero{padding-bottom:14px}
+  .tl-fit .tl-top{position:static;min-height:0}
+  .tl-fit .tl-logo{height:26px}
+  /* Loceng + profil pindah ke bawah tajuk supaya foto boleh naik ke atas */
+  .tl-fit .tl-btns{position:absolute;z-index:2;left:calc(var(--sal) + 20px);bottom:14px;gap:8px}
+  .tl-fit .tl-rb{width:38px;height:38px}
+  .tl-fit .tl-rb svg.i{width:20px;height:20px}
+  .tl-fit .tl-dot{top:7px;right:9px;width:8px;height:8px}
+  .tl-fit .tl-title{margin-top:calc(var(--hm) - 4px);font-size:var(--tt)}
+  .tl-fit .tl-sub{font-size:var(--ts)}
+  .tl-fit .tl-bar{margin:10px 0 52px}
+  .tl-fit .tl-me{right:-2px}
+  .tl-fit .tl-h{margin-bottom:8px}
+  .tl-fit .tl-h h2{font-size:20px}
+  .tl-fit .tl-edit{font-size:16px}
+  .tl-fit .tl-qc{padding:var(--qp) 26px var(--qp) var(--qp)}
+  .tl-fit .tl-qc .gi{width:calc(var(--gi) + 4px);height:calc(var(--gi) + 4px);border-radius:12px}
+  .tl-fit .tl-qc .nm{font-size:15px}
+  .tl-fit .tl-it{padding:var(--rp) 14px var(--rp) 12px}
+  .tl-fit .tl-it .gi{width:var(--gi);height:var(--gi);border-radius:11px}
+  .tl-fit .tl-it .nm{font-size:16px}
+  .tl-fit .tl-it + .tl-it::before{left:calc(var(--gi) + 24px)}
+}
+/* Skrin lebar (Honor skrin dalam, Tab A11) */
+@container (min-width:560px){
+  .tl-fit > *{--rp:16px;--gi:62px;--qgi:70px;--hm:20px;--qp:16px;--sh:56px;--tt:56px;--ts:22px}
+  .tl-fit[data-fit="1"] > *{--rp:12px;--gi:54px;--qgi:60px;--hm:14px;--qp:12px;--sh:50px;--tt:48px;--ts:20px}
+  .tl-fit[data-fit="2"] > *{--rp:9px;--gi:46px;--qgi:52px;--hm:10px;--qp:10px;--sh:46px;--tt:42px;--ts:19px}
+  .tl-fit[data-fit="3"] > *{--rp:7px;--gi:42px;--qgi:46px;--hm:8px;--qp:8px;--sh:44px;--tt:36px;--ts:18px}
+  .tl-fit .tl-hero{padding-bottom:18px}
+  .tl-fit .tl-logo{height:32px}
+  .tl-fit .tl-title{font-size:var(--tt);margin-top:var(--hm)}
+  .tl-fit .tl-sub{font-size:var(--ts)}
+  .tl-fit .tl-bar{margin:14px 0 0}
+  .tl-fit .tl-me{right:8%}
+  .tl-fit .tl-h{margin-bottom:10px}
+  .tl-fit .tl-qc{padding:var(--qp) 44px var(--qp) var(--qp)}
+  .tl-fit .tl-qc .gi{width:var(--qgi);height:var(--qgi)}
+  .tl-fit .tl-it{padding:var(--rp) 12px var(--rp) var(--rp)}
+  .tl-fit .tl-it .gi{width:var(--gi);height:var(--gi)}
+}
+@container (min-width:560px) and (max-width:759px){
+  .tl-fit .tl-it{row-gap:10px}
+  .tl-fit .tl-it .chev{top:calc(var(--rp) + 2px)}
+  .tl-fit .tl-it .nm{font-size:18px}
+  .tl-fit .tl-qc .nm{font-size:19px}
+  /* Paling padat (Tab A11 landskap): ikon kembali di sisi */
+  .tl-fit[data-fit="3"] .tl-it{grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:center}
+  .tl-fit[data-fit="3"] .tl-it .chev{position:static}
+  .tl-fit[data-fit="3"] .tl-it .nm{font-size:16px}
+}

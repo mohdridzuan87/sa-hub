@@ -276,7 +276,7 @@ function tlItem(t, kind, quick) {
   const top = S.stack[S.stack.length - 1], sel = top && top.type === "tool" && top.id === t.id ? " sel" : "";
   const on = quick.includes(t.id), pin = S.edit ? `<span class="pin${on ? " on" : ""}" aria-hidden="true">${on ? "−" : "+"}</span>` : "";
   return `<button class="${kind}${sel}" ${S.edit ? `data-pin="${t.id}"` : `data-tool="${t.id}"`} style="--c:${t.color}">${gico(t)}` +
-    `<span class="tx"><span class="nm">${TNAME[t.id] || t.name}</span><span class="sb">${t.sub}</span></span><span class="chev">${ic("right")}</span>${pin}</button>`;
+    `<span class="tx"><span class="nm">${TNAME[t.id] || t.name}</span></span><span class="chev">${ic("right")}</span>${pin}</button>`;
 }
 /* Kepala gaya Toyota + apple.com, dikongsi Today dan Tools: logo, loceng + profil, tajuk, foto Wan meluncur masuk. */
 function hubHero(title, sub, desc, eyebrow) {
@@ -388,6 +388,7 @@ function renderMaster() {
   const focused = document.activeElement && document.activeElement.id === "q", pos = focused ? document.activeElement.selectionStart : 0;
   $("masterScroll").innerHTML = v();
   $("masterScroll").classList.toggle("tl-page", S.tab === "tools" || S.tab === "today");
+  $("masterScroll").classList.toggle("tl-fit", S.tab === "tools");
   if (focused) { const q = $("q"); q.focus(); q.setSelectionRange(pos, pos); }
   const tabs = TABS.map(t => `<button class="tab${t.id === S.tab ? " on" : ""}" data-tab="${t.id}">${ic(t.icon)}${t.name}</button>`).join("");
   $("tabbar").innerHTML = tabs;
@@ -395,7 +396,23 @@ function renderMaster() {
   $("sidebar").innerHTML = `<div class="brand"><img src="icons/icon-192.png" alt="">SA Hub</div>` +
     TABS.map(t => `<button class="sb-item${t.id === S.tab ? " on" : ""}" data-tab="${t.id}">${ic(t.icon)}${t.name}<span class="ct">${counts[t.id] || ""}</span></button>`).join("") +
     (window.HubAccount && HubAccount.user() ? `<button class="sb-item sb-acct" data-acct><span class="sdot ${HubAccount.status()}"></span>Account and backup</button>` : "");
+  fitTools();
 }
+/* Tools muat satu skrin (Wan 9 Dec): cuba tahap 0 (selesa) hingga 3 (padat) sehingga senarai habis di atas tab bar. */
+function fitTools() {
+  const ms = $("masterScroll");
+  if (!ms.classList.contains("tl-fit")) { delete ms.dataset.fit; return; }
+  const tb = $("tabbar"), tbOn = tb.offsetParent && getComputedStyle(tb).display !== "none";
+  for (let k = 0; k <= 3; k++) {
+    ms.dataset.fit = k;
+    const last = ms.lastElementChild; if (!last) return;
+    const lim = (tbOn ? tb.getBoundingClientRect().top : ms.getBoundingClientRect().bottom) - 10;
+    if (last.getBoundingClientRect().bottom + ms.scrollTop <= lim + 0.5 || k === 3) break;
+  }
+}
+let fitRaf = 0;
+addEventListener("resize", () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitTools); });
+if (document.fonts) document.fonts.ready.then(fitTools);
 function render() { renderMaster(); renderDetail(); }
 
 /* ---------- Sentuhan ---------- */
