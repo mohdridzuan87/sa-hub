@@ -1,6 +1,6 @@
-// Pelayan statik untuk pratonton SA Hub. Guna: node serve-hub.cjs [port]
+﻿// Pelayan statik untuk pratonton SA Hub. Guna: node serve-hub.cjs [port]
 const http = require("http"), fs = require("fs"), path = require("path");
-const root = __dirname, port = +process.argv[2] || 8670;
+const root = path.resolve(process.argv[3] || __dirname), port = +process.argv[2] || 8670;
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml" };
 http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
