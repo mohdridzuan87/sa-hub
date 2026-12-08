@@ -68,6 +68,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .card .sb{font-size:14px;color:var(--text2);line-height:1.35;margin-top:5px}
 /* Kad tunggal di baris akhir: penuh lebar; isi SENTIASA di tengah kad (Wan 14:03) */
 .cards > .card:last-child:nth-child(odd){grid-column:1/-1}
+/* Ikon sebaris (Wan 8 Dec 15:22): ikon semua kad pada aras sama, tajuk mula pada aras sama; teks panjang turun ke bawah.
+   Kad bukan-fit: ikon di atas. Kad Tools (fit): pusat ikon pada 36% tinggi kad, jadi blok masih nampak di tengah. */
+.card{justify-content:flex-start}
+.cards.fit .card .ico{margin-top:max(0px,calc(36cqh - min(44px,28cqh)))}
 .row{display:flex;align-items:center;gap:12px;padding:11px 14px;width:100%;text-align:left;position:relative;min-height:56px}
 .row + .row::before{content:"";position:absolute;top:0;right:0;left:58px;border-top:.5px solid var(--line)}
 .row:active,.row.sel{background:var(--fill)}
