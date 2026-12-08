@@ -33,7 +33,7 @@ const TOOLS = [
   { id: "loan", name: "Loan Calculator", sub: "Instalment poster for the customer", path: "toyota-loan-calculator/", group: "sell", color: "#0a84ff", icon: "calc" },
   { id: "breakdown", name: "Payment Breakdown", sub: "Full cost list for the customer", path: "car-payment-breakdown/", group: "sell", color: "#34c759", icon: "receipt" },
   { id: "pricelist", name: "Price List", sub: "Every Toyota variant, updated daily", path: "toyota-price-list/", group: "sell", color: "#ff3b30", icon: "tag" },
-  { id: "bankref", name: "Bank Reference Form", sub: "Required information for the bank", path: "maklumat-pelanggan/", group: "paper", color: "#5856d6", icon: "id" },
+  { id: "bankref", name: "Bank Reference Form", sub: "Required information for the bank", path: "maklumat-pelanggan/", group: "paper", color: "#5856d6", icon: "id", share: true },
   { id: "vso", name: "VSO Order", sub: "Vehicle sales order", path: "vso-order/", group: "paper", color: "#30b0c7", icon: "doc" },
   { id: "ehak", name: "Request e-Hak Letter", sub: "Letter to the bank for e-Hakmilik", path: "e-Hak/", group: "paper", color: "#a2845e", icon: "seal" },
   { id: "sacalc", name: "SA & Broker Comm Claim", sub: "Commission claim form", path: "sa-calculation-form/", group: "paper", color: "#ff9500", icon: "clip" },
@@ -277,7 +277,7 @@ function renderDetail() {
     $("linkbar").innerHTML = `${ic("link", "lk")}<span class="lu" data-copy="${url}">${url.replace(/^https:\/\//, "")}</span>` +
       `<button class="lbtn" data-copy="${url}">${ic("copy")}<span>Copy</span></button>` +
       (navigator.share ? `<button class="lbtn" data-share="${t.id}" aria-label="Share">${ic("share")}</button>` : "");
-    $("linkbar").hidden = false;
+    $("linkbar").hidden = !t.share; // pautan hanya untuk app yang dihantar kepada customer (Wan: Bank Reference Form sahaja)
     showFrame(t.id);
   } else {
     $("linkbar").hidden = true;
