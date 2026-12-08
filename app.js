@@ -20,6 +20,9 @@ const P = {
   left: '<path d="M15 6l-6 6 6 6"/>',
   ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   reload: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',
   wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.5 9.5c0 2.5 2.5 5 5 5l1-1.5-2-1-1 .8a4 4 0 0 1-2.3-2.3l.8-1-1-2z"/>',
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
   check: '<path d="M5 12l5 5 9-10"/>'
@@ -257,7 +260,7 @@ function renderDetail() {
   if (!top) {
     det.classList.remove("tool");
     $("navbar").innerHTML = "";
-    $("navbar").style.display = "none";
+    $("navbar").style.display = "none"; $("linkbar").hidden = true;
     $("detailBody").innerHTML = `<div class="placeholder"><img src="icons/icon-192.png" alt=""><h3>SA Hub</h3><p>Choose a customer or a tool. It opens here, and your forms keep their place when you switch.</p></div>`;
     $("detailBody").style.display = "flex";
     return;
@@ -270,8 +273,14 @@ function renderDetail() {
     const t = tool(top.id);
     det.classList.add("tool");
     $("navbar").innerHTML = `${backBtn}<div class="nt">${t.name}</div><span class="nav-side"><button class="nb" data-reload="${t.id}" aria-label="Reload">${ic("reload")}</button><a class="nb" href="${BASE + t.path}" target="_blank" rel="noopener" aria-label="Open in browser">${ic("ext")}</a></span>`;
+    const url = BASE + t.path;
+    $("linkbar").innerHTML = `${ic("link", "lk")}<span class="lu" data-copy="${url}">${url.replace(/^https:\/\//, "")}</span>` +
+      `<button class="lbtn" data-copy="${url}">${ic("copy")}<span>Copy</span></button>` +
+      (navigator.share ? `<button class="lbtn" data-share="${t.id}" aria-label="Share">${ic("share")}</button>` : "");
+    $("linkbar").hidden = false;
     showFrame(t.id);
   } else {
+    $("linkbar").hidden = true;
     const c = CUST.find(x => x.id === top.id);
     det.classList.remove("tool");
     $("navbar").innerHTML = `${backBtn}<div class="nt">${c ? "" : "Customer"}</div><span class="nav-side"><button class="nb" data-tool="followup" style="font-size:15px">Edit</button></span>`;
@@ -296,6 +305,27 @@ function renderMaster() {
 function render() { renderMaster(); renderDetail(); }
 
 /* ---------- Sentuhan ---------- */
+/* Pautan app untuk dikongsi kepada customer: sentiasa sedia, satu tekan untuk salin. */
+function copyText(s) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s).catch(() => legacyCopy(s));
+  return Promise.resolve(legacyCopy(s));
+}
+function legacyCopy(s) {
+  const ta = document.createElement("textarea"); ta.value = s; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:-100px;opacity:0";
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, s.length); try { document.execCommand("copy"); } catch (e) {} ta.remove();
+}
+document.addEventListener("click", e => {
+  const cp = e.target.closest("[data-copy]"), sh = e.target.closest("[data-share]");
+  if (cp) {
+    copyText(cp.dataset.copy).then(() => {
+      const b = $("linkbar").querySelector("button[data-copy]"); if (!b) return;
+      b.classList.add("ok"); b.querySelector("span").textContent = "Copied";
+      clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("ok"); b.querySelector("span").textContent = "Copy"; }, 1800);
+    });
+    return;
+  }
+  if (sh) { const t = tool(sh.dataset.share); navigator.share({ title: t.name, url: BASE + t.path }).catch(() => {}); return; }
+}, true);
 document.addEventListener("click", e => {
   if (eatClick) { eatClick = false; return; }
   const el = e.target.closest("[data-tab],[data-tool],[data-cust],[data-filter],[data-chip],[data-back],[data-reload],[data-done],[data-reset],[data-acct]");
