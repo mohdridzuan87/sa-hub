@@ -266,7 +266,7 @@ function renderDetail() {
     return;
   }
   $("navbar").style.display = ""; $("detailBody").style.display = "";
-  const showBack = !wide.matches || S.stack.length > 1;
+  const showBack = true; // skrin lebar: "‹ Tools" tutup app dan senarai kembali lebar penuh
   const prevName = prev ? (prev.type === "cust" ? (CUST.find(c => c.id === prev.id) || {}).name : tool(prev.id).name) : TABS.find(t => t.id === S.tab).name;
   const backBtn = showBack ? `<button class="nb back" data-back>${ic("left")}<span>${esc(prevName || "Back")}</span></button>` : `<span class="nav-side"></span>`;
   if (top.type === "tool") {

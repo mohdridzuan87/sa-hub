@@ -169,10 +169,18 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   .app.has-detail .detail{box-shadow:none}
   .detail-body{padding-left:28px;padding-right:calc(var(--sar) + 28px)}
   .stats .stat b{font-size:26px}
+  /* Tiada app dibuka: senarai guna lebar penuh (Wan 8 Dec, Honor Magic V3 skrin dalam), pecah dua bila app dibuka */
+  .app:not(.has-detail){grid-template-columns:minmax(0,1fr)}
+  .app:not(.has-detail) .detail{display:none}
+  .app:not(.has-detail) .master{border-right:0}
+  .app:not(.has-detail) .cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .app:not(.has-detail) .cards.fit{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(104px,1fr))}
+  .app:not(.has-detail) .cards > .card:last-child:nth-child(odd){grid-column:auto}
 }
 /* Sidebar + two panes: Samsung Tab A11 landscape */
 @media (min-width:900px) and (orientation:landscape){
   .app{grid-template-columns:230px minmax(300px,340px) minmax(0,1fr)}
+  .app:not(.has-detail){grid-template-columns:230px minmax(0,1fr)}
   .sidebar{display:flex;flex-direction:column;gap:2px;padding:calc(var(--sat) + 22px) 12px 20px calc(var(--sal) + 12px);border-right:.5px solid var(--line);background:var(--glass)}
   .sidebar .brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:-.02em;padding:0 8px 18px}
   .sidebar .brand img{width:34px;height:34px;border-radius:8px}
