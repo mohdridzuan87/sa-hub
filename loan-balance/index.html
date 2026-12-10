@@ -165,7 +165,7 @@ function draw(r) {
 
   // header
   c.fillStyle = "#6e6e73"; c.font = `600 30px ${FONT}`; c.fillText("Loan Balance", P, 118);
-  c.fillStyle = "#1d1d1f"; fit(c, "Your remaining loan.", W - 2 * P, 74, 700); c.fillText("Your remaining loan.", P, 200);
+  c.fillStyle = "#1d1d1f"; fit(c, "Your estimated loan balance.", W - 2 * P, 74, 700); c.fillText("Your estimated loan balance.", P, 200);
   const plate = $("plate").value.trim();
   c.fillStyle = "#6e6e73"; c.font = `400 32px ${FONT}`;
   c.fillText(plate ? plate : `As of ${dlong(r.asof)}`, P, 252);
@@ -174,7 +174,7 @@ function draw(r) {
   const cy = 300, ch = 420;
   c.fillStyle = "#fff"; rr(c, P - 20, cy, W - 2 * P + 40, ch, 40); c.fill();
   const ix = P + 26;
-  c.fillStyle = "#6e6e73"; c.font = `600 30px ${FONT}`; c.fillText(r.left ? "Remaining amount" : "Status", ix, cy + 76);
+  c.fillStyle = "#6e6e73"; c.font = `600 30px ${FONT}`; c.fillText(r.left ? "Estimated remaining amount" : "Status", ix, cy + 76);
   const big = r.left ? rm(r.leftAmt) : "Fully paid";
   fit(c, big, W - 2 * P - 12, 124, 700);
   const g = c.createLinearGradient(ix, 0, ix + c.measureText(big).width, 0);
@@ -208,7 +208,7 @@ function draw(r) {
   // footer
   c.fillStyle = "#86868b"; c.font = `400 22px ${FONT}`;
   c.fillText(`Calculated as of ${dlong(r.asof)}. Payments due on the 1st of each month.`, P, 1290 - 30);
-  c.fillText("Estimate only. Actual settlement amount follows the bank statement.", P, 1290);
+  c.fillText("Estimate only, not the exact amount. Actual settlement amount follows the bank statement.", P, 1290);
   const by2 = $("by").value.trim();
   if (by2) { c.textAlign = "right"; c.fillStyle = "#1d1d1f"; c.font = `600 24px ${FONT}`; c.fillText(by2, W - P, 118); c.textAlign = "left"; }
 }
@@ -247,11 +247,11 @@ const blob = () => new Promise(res => $("cv").toBlob(res, "image/png"));
 const fname = () => `Loan-Balance-${iso(R.asof)}.png`;
 const summary = () => {
   const p = $("plate").value.trim();
-  return [`*Loan Balance*${p ? " (" + p + ")" : ""}`, ``,
-    R.left ? `Remaining: *${rm(R.leftAmt)}*` : `Status: *Fully paid*`,
+  return [`*Loan Balance (Estimate)*${p ? " (" + p + ")" : ""}`, ``,
+    R.left ? `Estimated remaining: *${rm(R.leftAmt)}*` : `Status: *Fully paid*`,
     R.left ? `Months left: *${R.left}* of ${R.total}` : null,
     `Monthly instalment: ${rm(R.amt)}`, `Registered: ${dlong(R.reg)}`, `First payment: ${dlong(R.first)}`,
-    `Final payment: 1 ${mlong(R.last)}`, ``, `_As of ${dlong(R.asof)}. Estimate only, actual settlement follows the bank statement._`
+    `Final payment: 1 ${mlong(R.last)}`, ``, `_As of ${dlong(R.asof)}. Estimate only, not the exact amount. Actual settlement follows the bank statement._`
   ].filter(x => x !== null).join("\n");
 };
 async function download() {
