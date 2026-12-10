@@ -16,6 +16,7 @@
   .lede{font-size:17px;line-height:1.47;color:var(--sub);margin:0 0 26px;max-width:560px}
   .grid{display:grid;gap:22px;grid-template-columns:1fr}
   @media(min-width:860px){.grid{grid-template-columns:380px 1fr;align-items:start}}
+  .grid>*{min-width:0}.yrs button{min-width:0;padding:0}
   .card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:0 0 7px}
   .f{margin-bottom:18px}
@@ -28,6 +29,9 @@
   .dt .cal svg{width:22px;height:22px}
   .dt #regPick{position:absolute;right:6px;bottom:0;width:44px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-height:0}
   .hint.err{color:#e30000}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:#f5f5f7;border-radius:12px;padding:3px;gap:3px}
+  .seg button{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:10px;background:transparent;color:var(--sub);min-height:42px;cursor:pointer}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
   .yrs{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
   .yrs button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:11px;background:#f5f5f7;color:var(--ink);min-height:46px;cursor:pointer}
   .yrs button.on{background:var(--ink);color:#fff}
@@ -88,6 +92,10 @@
           <input id="by" placeholder="Your name" autocomplete="off">
         </div>
       </details>
+      <div class="f" style="margin:14px 0 0">
+        <label>Poster language</label>
+        <div class="seg" id="lang"><button type="button" data-l="en">English</button><button type="button" data-l="ms">Bahasa Melayu</button></div>
+      </div>
       <div class="btns">
         <button class="btn wa" id="share" disabled>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
@@ -114,10 +122,28 @@ const MON = ["January","February","March","April","May","June","July","August","
 const MS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const KEY = "loanbal.v1";
 const FONT = '-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif';
-let years = 9, R = null;
+let years = 9, R = null, lang = "en";
+// Teks poster + WhatsApp dalam 2 bahasa (Wan 10 Dec 2026). Nama bulan kekal English (peraturan tetap Wan).
+const L = {
+  en: { app: "Loan Balance", title: "Your estimated loan balance.", asof: d => `As of ${d}`, est: "Estimated remaining amount", status: "Status", full: "Fully paid",
+    left: n => `${n} month${n > 1 ? "s" : ""} remaining`, done: "All instalments completed", paid: (p, t) => `${p} of ${t} months paid`,
+    reg: "Registration date", first: "First payment", inst: "Monthly instalment", ten: "Loan tenure", tenv: (y, m) => `${y} year${y > 1 ? "s" : ""} · ${m} months`,
+    sofar: "Paid so far", next: "Next payment", last: "Last payment", fin: "Final payment", tot: "Total of instalments",
+    f1: d => `Calculated as of ${d}. Payments due on the 1st of each month.`, f2: "Estimate only, not the exact amount. Actual settlement amount follows the bank statement.",
+    wTitle: "Loan Balance (Estimate)", wRem: "Estimated remaining", wLeft: (n, t) => `Months left: *${n}* of ${t}`, wReg: "Registered",
+    wNote: d => `_As of ${d}. Estimate only, not the exact amount. Actual settlement follows the bank statement._` },
+  ms: { app: "Baki Loan", title: "Anggaran baki loan anda.", asof: d => `Setakat ${d}`, est: "Anggaran jumlah baki", status: "Status", full: "Selesai dibayar",
+    left: n => `${n} bulan lagi`, done: "Semua ansuran telah selesai", paid: (p, t) => `${p} daripada ${t} bulan sudah dibayar`,
+    reg: "Tarikh daftar", first: "Bayaran pertama", inst: "Ansuran bulanan", ten: "Tempoh loan", tenv: (y, m) => `${y} tahun · ${m} bulan`,
+    sofar: "Sudah dibayar", next: "Bayaran seterusnya", last: "Bayaran terakhir", fin: "Bayaran akhir", tot: "Jumlah semua ansuran",
+    f1: d => `Dikira setakat ${d}. Bayaran setiap 1hb bulan.`, f2: "Anggaran sahaja, bukan jumlah tepat. Jumlah settlement sebenar ikut penyata bank.",
+    wTitle: "Baki Loan (Anggaran)", wRem: "Anggaran baki", wLeft: (n, t) => `Bulan berbaki: *${n}* daripada ${t}`, wReg: "Tarikh daftar",
+    wNote: d => `_Setakat ${d}. Anggaran sahaja, bukan jumlah tepat. Jumlah settlement sebenar ikut penyata bank._` }
+};
+const T = () => L[lang];
 
 const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const save = () => localStorage.setItem(KEY, JSON.stringify({ reg: $("reg").value, amt: $("amt").value, years, plate: $("plate").value, by: $("by").value }));
+const save = () => localStorage.setItem(KEY, JSON.stringify({ reg: $("reg").value, amt: $("amt").value, years, lang, plate: $("plate").value, by: $("by").value }));
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const parse = s => { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const addM = (d, n) => new Date(d.getFullYear(), d.getMonth() + n, 1);
@@ -143,6 +169,10 @@ const mark = () => $("yrs").querySelectorAll("button").forEach(b => b.classList.
 $("reg").value = st.reg ? (/^\d{4}-/.test(st.reg) ? dmy(parse(st.reg)) : st.reg) : ""; $("amt").value = st.amt || ""; years = st.years || 9;
 $("plate").value = st.plate || ""; $("by").value = st.by ?? "Wan Jasni"; $("asof").value = iso(new Date());
 mark();
+lang = st.lang === "ms" ? "ms" : "en";
+const markLang = () => $("lang").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
+markLang();
+$("lang").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; lang = b.dataset.l; markLang(); run(); });
 
 function calc() {
   const reg = parseReg($("reg").value), amt = parseFloat(String($("amt").value).replace(/[^0-9.]/g, "")), asof = parse($("asof").value) || new Date();
@@ -164,38 +194,38 @@ function draw(r) {
   c.textBaseline = "alphabetic"; c.textAlign = "left";
 
   // header
-  c.fillStyle = "#6e6e73"; c.font = `600 30px ${FONT}`; c.fillText("Loan Balance", P, 118);
-  c.fillStyle = "#1d1d1f"; fit(c, "Your estimated loan balance.", W - 2 * P, 74, 700); c.fillText("Your estimated loan balance.", P, 200);
+  c.fillStyle = "#6e6e73"; c.font = `600 30px ${FONT}`; c.fillText(T().app, P, 118);
+  c.fillStyle = "#1d1d1f"; fit(c, T().title, W - 2 * P, 74, 700); c.fillText(T().title, P, 200);
   const plate = $("plate").value.trim();
   c.fillStyle = "#6e6e73"; c.font = `400 32px ${FONT}`;
-  c.fillText(plate ? plate : `As of ${dlong(r.asof)}`, P, 252);
+  c.fillText(plate ? plate : T().asof(dlong(r.asof)), P, 252);
 
   // hero card
   const cy = 300, ch = 420;
   c.fillStyle = "#fff"; rr(c, P - 20, cy, W - 2 * P + 40, ch, 40); c.fill();
   const ix = P + 26;
-  c.fillStyle = "#6e6e73"; c.font = `600 30px ${FONT}`; c.fillText(r.left ? "Estimated remaining amount" : "Status", ix, cy + 76);
-  const big = r.left ? rm(r.leftAmt) : "Fully paid";
+  c.fillStyle = "#6e6e73"; c.font = `600 30px ${FONT}`; c.fillText(r.left ? T().est : T().status, ix, cy + 76);
+  const big = r.left ? rm(r.leftAmt) : T().full;
   fit(c, big, W - 2 * P - 12, 124, 700);
   const g = c.createLinearGradient(ix, 0, ix + c.measureText(big).width, 0);
   g.addColorStop(0, "#0071e3"); g.addColorStop(1, "#7a3cf0");
   c.fillStyle = g; c.fillText(big, ix - 4, cy + 210);
   c.fillStyle = "#1d1d1f"; c.font = `600 46px ${FONT}`;
-  c.fillText(r.left ? `${r.left} month${r.left > 1 ? "s" : ""} remaining` : "All instalments completed", ix, cy + 286);
+  c.fillText(r.left ? T().left(r.left) : T().done, ix, cy + 286);
   // progress
   const bx = ix, bw = W - 2 * P - 52, by = cy + 334, pct = r.paid / r.total;
   c.fillStyle = "#e8e8ed"; rr(c, bx, by, bw, 18, 9); c.fill();
   if (pct > 0) { const pg = c.createLinearGradient(bx, 0, bx + bw, 0); pg.addColorStop(0, "#0071e3"); pg.addColorStop(1, "#7a3cf0"); c.fillStyle = pg; rr(c, bx, by, Math.max(18, bw * pct), 18, 9); c.fill(); }
   c.fillStyle = "#6e6e73"; c.font = `400 28px ${FONT}`;
-  c.fillText(`${r.paid} of ${r.total} months paid`, bx, by + 62);
+  c.fillText(T().paid(r.paid, r.total), bx, by + 62);
   c.textAlign = "right"; c.fillText(`${Math.round(pct * 100)}%`, bx + bw, by + 62); c.textAlign = "left";
 
   // detail grid
   const items = [
-    ["Registration date", dlong(r.reg)], ["First payment", dlong(r.first)],
-    ["Monthly instalment", rm(r.amt)], ["Loan tenure", `${years} year${years > 1 ? "s" : ""} · ${r.total} months`],
-    ["Paid so far", rm(r.paidAmt)], [r.left ? "Next payment" : "Last payment", r.left ? dlong(r.next) : mlong(r.last)],
-    ["Final payment", `1 ${mlong(r.last)}`], ["Total of instalments", rm(r.totalAmt)]
+    [T().reg, dlong(r.reg)], [T().first, dlong(r.first)],
+    [T().inst, rm(r.amt)], [T().ten, T().tenv(years, r.total)],
+    [T().sofar, rm(r.paidAmt)], [r.left ? T().next : T().last, r.left ? dlong(r.next) : mlong(r.last)],
+    [T().fin, `1 ${mlong(r.last)}`], [T().tot, rm(r.totalAmt)]
   ];
   const gy = 750, gw = (W - 2 * P + 40 - 20) / 2, gh = 100;
   items.forEach(([k, v], i) => {
@@ -207,8 +237,8 @@ function draw(r) {
 
   // footer
   c.fillStyle = "#86868b"; c.font = `400 22px ${FONT}`;
-  c.fillText(`Calculated as of ${dlong(r.asof)}. Payments due on the 1st of each month.`, P, 1290 - 30);
-  c.fillText("Estimate only, not the exact amount. Actual settlement amount follows the bank statement.", P, 1290);
+  fit(c, T().f1(dlong(r.asof)), W - 2 * P, 22, 400); c.fillText(T().f1(dlong(r.asof)), P, 1290 - 30);
+  fit(c, T().f2, W - 2 * P, 22, 400); c.fillText(T().f2, P, 1290);
   const by2 = $("by").value.trim();
   if (by2) { c.textAlign = "right"; c.fillStyle = "#1d1d1f"; c.font = `600 24px ${FONT}`; c.fillText(by2, W - P, 118); c.textAlign = "left"; }
 }
@@ -244,14 +274,15 @@ run();
 
 const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2200); };
 const blob = () => new Promise(res => $("cv").toBlob(res, "image/png"));
-const fname = () => `Loan-Balance-${iso(R.asof)}.png`;
+const fname = () => `${lang === "ms" ? "Baki-Loan" : "Loan-Balance"}-${iso(R.asof)}.png`;
 const summary = () => {
   const p = $("plate").value.trim();
-  return [`*Loan Balance (Estimate)*${p ? " (" + p + ")" : ""}`, ``,
-    R.left ? `Estimated remaining: *${rm(R.leftAmt)}*` : `Status: *Fully paid*`,
-    R.left ? `Months left: *${R.left}* of ${R.total}` : null,
-    `Monthly instalment: ${rm(R.amt)}`, `Registered: ${dlong(R.reg)}`, `First payment: ${dlong(R.first)}`,
-    `Final payment: 1 ${mlong(R.last)}`, ``, `_As of ${dlong(R.asof)}. Estimate only, not the exact amount. Actual settlement follows the bank statement._`
+  const t = T();
+  return [`*${t.wTitle}*${p ? " (" + p + ")" : ""}`, ``,
+    R.left ? `${t.wRem}: *${rm(R.leftAmt)}*` : `${t.status}: *${t.full}*`,
+    R.left ? t.wLeft(R.left, R.total) : null,
+    `${t.inst}: ${rm(R.amt)}`, `${t.wReg}: ${dlong(R.reg)}`, `${t.first}: ${dlong(R.first)}`,
+    `${t.fin}: 1 ${mlong(R.last)}`, ``, t.wNote(dlong(R.asof))
   ].filter(x => x !== null).join("\n");
 };
 async function download() {
@@ -263,7 +294,7 @@ $("share").addEventListener("click", async () => {
   if (!R) return;
   const file = new File([await blob()], fname(), { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "Loan Balance" }); } catch (e) { if (e.name !== "AbortError") toast("Share failed"); }
+    try { await navigator.share({ files: [file], title: T().app }); } catch (e) { if (e.name !== "AbortError") toast("Share failed"); }
     return;
   }
   // Komputer: simpan gambar, buka WhatsApp dengan ringkasan teks; lampirkan gambar dalam WhatsApp.
