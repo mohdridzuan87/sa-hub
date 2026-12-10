@@ -38,7 +38,7 @@ const ic = (k, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidd
 
 const TOOLS = [
   { id: "loan", name: "Loan Calculator", sub: "Calculate monthly instalment", path: "toyota-loan-calculator/", group: "sell", color: "#0a84ff", icon: "calc" },
-  { id: "wachat", name: "WhatsApp Customer", sub: "Paste a phone number, open the chat", path: "sa-hub/wa-chat/", group: "sell", color: "#25d366", icon: "user" },
+  { id: "wachat", name: "Customer Lead To Whatsapp", sub: "Paste a phone number, open the chat", path: "sa-hub/wa-chat/", group: "sell", color: "#25d366", icon: "user" },
   { id: "loanbal", name: "Loan Balance", sub: "Remaining months and amount, poster for WhatsApp", path: "sa-hub/loan-balance/", group: "sell", color: "#30b0c7", icon: "calc" },
   { id: "breakdown", name: "Payment Breakdown", sub: "Full cost list for the customer", path: "car-payment-breakdown/", group: "sell", color: "#34c759", icon: "receipt" },
   { id: "pricelist", name: "Price List", sub: "Every Toyota variant, updated daily", path: "toyota-price-list/", group: "sell", color: "#ff3b30", icon: "tag" },
