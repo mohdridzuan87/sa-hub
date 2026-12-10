@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<title>WhatsApp Customer</title>
+<style>
+  :root{--ink:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;--bg:#f5f5f7;--blue:#0071e3;--green:#25d366;--greend:#1fb855;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:640px;margin:0 auto;padding:28px 20px calc(40px + env(safe-area-inset-bottom))}
+  .eyebrow{font-size:14px;font-weight:600;color:var(--sub);margin:0 0 4px}
+  h1{font-size:40px;line-height:1.08;letter-spacing:-.025em;font-weight:700;margin:0 0 8px}
+  .lede{font-size:17px;line-height:1.47;color:var(--sub);margin:0 0 22px}
+  .card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:18px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:0 0 7px}
+  .f{margin-bottom:16px}
+  input,textarea{width:100%;font:inherit;font-size:19px;color:var(--ink);background:#f5f5f7;border:1px solid transparent;border-radius:12px;padding:13px 14px;outline:none;-webkit-appearance:none;appearance:none;min-height:54px}
+  textarea{font-size:16px;min-height:76px;resize:vertical;line-height:1.4}
+  input:focus,textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(0,113,227,.12)}
+  .in{position:relative}.in input{padding-right:104px}
+  .in .side{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;gap:2px}
+  .ib{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:10px;background:transparent;color:var(--blue);min-height:42px;padding:0 10px;cursor:pointer}
+  .ib:active{background:#e8e8ed}
+  .res{margin-top:10px;font-size:15px;line-height:1.4;min-height:22px;color:var(--sub)}
+  .res b{color:var(--ink);font-size:17px;letter-spacing:.01em}
+  .res.err{color:#e30000}
+  .btn{font:inherit;font-size:18px;font-weight:600;border:0;border-radius:980px;min-height:56px;width:100%;padding:0 22px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;background:var(--green);color:#fff}
+  .btn:active{background:var(--greend)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn svg{width:22px;height:22px}
+  .row{display:flex;gap:10px;margin-top:10px}
+  .btn.ghost{background:#e8e8ed;color:var(--ink);font-size:16px;min-height:48px}
+  details{margin-top:2px}summary{font-size:15px;color:var(--blue);cursor:pointer;list-style:none;padding:4px 0}summary::-webkit-details-marker{display:none}
+  details[open] summary{margin-bottom:12px}
+  h2{font-size:21px;letter-spacing:-.015em;margin:0 0 4px}
+  .recent{list-style:none;margin:0;padding:0}
+  .recent li{display:flex;align-items:center;gap:8px;border-top:1px solid #ececf0;padding:4px 0}
+  .recent li:first-child{border-top:0}
+  .recent .go{flex:1;text-align:left;font:inherit;border:0;background:transparent;padding:10px 4px;cursor:pointer;color:var(--ink);min-height:46px}
+  .recent .go b{display:block;font-size:17px}.recent .go span{font-size:13px;color:var(--sub)}
+  .recent .x{font:inherit;font-size:20px;border:0;background:transparent;color:var(--sub);width:40px;min-height:44px;cursor:pointer}
+  .none{font-size:15px;color:var(--sub);padding:8px 0}
+  .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(29,29,31,.92);color:#fff;font-size:15px;padding:12px 18px;border-radius:980px;opacity:0;transition:.25s;pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">SA Hub</p>
+  <h1>WhatsApp Customer.</h1>
+  <p class="lede">Paste the phone number just as it comes, with +, spaces or dashes. Tap the button and WhatsApp opens straight to the customer.</p>
+
+  <div class="card">
+    <div class="f">
+      <label for="num">Customer phone number</label>
+      <div class="in">
+        <input id="num" type="text" inputmode="tel" placeholder="+60 16-490 5717" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="side">
+          <button type="button" class="ib" id="paste">Paste</button>
+          <button type="button" class="ib" id="clear" aria-label="Clear" style="color:var(--sub)">Clear</button>
+        </div>
+      </div>
+      <div class="res" id="res">Waiting for a number.</div>
+    </div>
+    <details id="msgBox">
+      <summary id="msgSum">Add a first message (optional)</summary>
+      <div class="f"><textarea id="msg" placeholder="Pre-filled text in the chat. Leave empty for a blank chat."></textarea></div>
+    </details>
+    <button class="btn" id="open" disabled>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2zm-3 5.2c.2 0 .4 0 .6.4l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.3 0 .6.5.9 1.7 2.2 3 2.8.3.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l1.9.9c.2.1.4.2.4.4 0 .5-.3 1.3-.9 1.7-.6.4-1.4.5-2.3.3-2.3-.6-4.2-2-5.6-4.1-.8-1.2-1.2-2.4-.9-3.5.2-.7.8-1.3 1.2-1.5.2-.1.3-.1.4-.1z"/></svg>
+      WhatsApp Customer
+    </button>
+    <div class="row">
+      <button class="btn ghost" id="copy" disabled>Copy wa.me link</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Recent</h2>
+    <ul class="recent" id="recent"></ul>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  const KEY = "wachat.v1.recent", MKEY = "wachat.v1.msg";
+  const $ = id => document.getElementById(id);
+  const num = $("num"), res = $("res"), openB = $("open"), copyB = $("copy"), msg = $("msg");
+
+  /* Normalise a pasted phone number to digits for wa.me.
+     +60 16-490 5717 -> 60164905717, 0164905717 -> 60164905717, 164905717 -> 60164905717,
+     +60 011-4901 5717 -> 601149015717, 0060..., +65 ... (other countries) kept. */
+  function normalize(raw) {
+    let s = String(raw || "");
+    const plus = /^\s*\+/.test(s);
+    const m = s.match(/\+?\s*\(?\d[\d\s().\-–—]{5,}\d/); /* first phone-like run inside any pasted text */
+    if (m) s = m[0];
+    let d = s.replace(/\D/g, "");
+    if (!d) return { ok: false, digits: "", hint: "Waiting for a number." };
+    if (d.startsWith("00")) d = d.slice(2);
+    else if (d.startsWith("0")) d = "60" + d.slice(1); /* local 01x */
+    else if (!plus && d[0] === "1" && d.length <= 10) d = "60" + d; /* 16-490 5717 without 0 */
+    if (d.startsWith("600")) d = "60" + d.slice(3); /* +60 016... typed with the extra 0 */
+    if (d.startsWith("60")) {
+      const n = d.slice(2); /* Malaysian mobile: 1x + 7 or 8 digits */
+      if (/^1\d{8,9}$/.test(n)) return { ok: true, digits: d, my: true };
+      if (/^[3-9]\d{7,8}$/.test(n)) return { ok: true, digits: d, my: true, landline: true };
+      return { ok: false, digits: d, hint: "That does not look like a full Malaysian number (" + n.length + " digits after 60)." };
+    }
+    if (d.length >= 8 && d.length <= 15) return { ok: true, digits: d, foreign: true };
+    return { ok: false, digits: d, hint: "Number looks too short or too long." };
+  }
+  function pretty(d) {
+    if (d.startsWith("60")) { const n = d.slice(2), k = n.length >= 10 ? 6 : 5; return "+60 " + n.slice(0, 2) + "-" + n.slice(2, k) + " " + n.slice(k); }
+    return "+" + d;
+  }
+  const url = (d, t) => "https://wa.me/" + d + (t ? "?text=" + encodeURIComponent(t) : "");
+  let cur = normalize("");
+
+  function refresh() {
+    cur = normalize(num.value);
+    res.className = "res";
+    if (cur.ok) {
+      res.innerHTML = "Opens chat with <b>" + pretty(cur.digits) + "</b>" + (cur.landline ? " (landline, WhatsApp may not exist)" : "") + (cur.foreign ? " (outside Malaysia)" : "");
+    } else {
+      res.textContent = cur.hint;
+      if (num.value.trim() && cur.digits) res.className = "res err";
+    }
+    openB.disabled = copyB.disabled = !cur.ok;
+  }
+  function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1600); }
+
+  function recents() { try { const r = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function saveRecent(d) {
+    const r = recents().filter(x => x.d !== d);
+    r.unshift({ d: d, t: Date.now() });
+    localStorage.setItem(KEY, JSON.stringify(r.slice(0, 12)));
+    drawRecent();
+  }
+  function ago(t) {
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+    const h = Math.round(m / 60); if (h < 24) return h + " h ago";
+    return new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  }
+  function drawRecent() {
+    const r = recents(), ul = $("recent");
+    if (!r.length) { ul.innerHTML = '<li class="none">Numbers you open will show here.</li>'; return; }
+    ul.innerHTML = r.map((x, i) => '<li><button class="go" data-i="' + i + '"><b>' + pretty(x.d) + "</b><span>" + ago(x.t) + '</span></button><button class="x" data-x="' + i + '" aria-label="Remove">×</button></li>').join("");
+  }
+
+  function go(d) {
+    const t = msg.value.trim();
+    saveRecent(d);
+    const a = document.createElement("a");
+    a.href = url(d, t); a.target = "_blank"; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  num.addEventListener("input", refresh);
+  num.addEventListener("keydown", e => { if (e.key === "Enter" && cur.ok) go(cur.digits); });
+  openB.addEventListener("click", () => { if (cur.ok) go(cur.digits); });
+  $("clear").addEventListener("click", () => { num.value = ""; refresh(); num.focus(); });
+  $("paste").addEventListener("click", async () => {
+    try {
+      const t = await navigator.clipboard.readText();
+      num.value = t; refresh();
+      if (cur.ok) toast("Number ready"); else toast("Pasted");
+    } catch (e) { num.focus(); toast("Press and hold in the box, then Paste"); }
+  });
+  copyB.addEventListener("click", async () => {
+    if (!cur.ok) return;
+    const u = url(cur.digits, msg.value.trim());
+    try { await navigator.clipboard.writeText(u); toast("Link copied"); } catch (e) { toast(u); }
+  });
+  $("recent").addEventListener("click", e => {
+    const g = e.target.closest("[data-i]"), x = e.target.closest("[data-x]");
+    const r = recents();
+    if (g) { const it = r[+g.dataset.i]; if (it) { num.value = pretty(it.d); refresh(); go(it.d); } }
+    if (x) { r.splice(+x.dataset.x, 1); localStorage.setItem(KEY, JSON.stringify(r)); drawRecent(); }
+  });
+  msg.value = localStorage.getItem(MKEY) || "";
+  const sum = () => { $("msgSum").textContent = msg.value.trim() ? "First message: on (tap to edit)" : "Add a first message (optional)"; };
+  msg.addEventListener("input", () => { localStorage.setItem(MKEY, msg.value); sum(); });
+  sum();
+  if (msg.value.trim()) $("msgBox").open = true;
+  drawRecent(); refresh();
+  setTimeout(() => num.focus(), 150);
+  window.__wachat = { normalize: normalize, pretty: pretty };
+})();
+</script>
+</body>
+</html>
