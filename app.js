@@ -38,6 +38,7 @@ const ic = (k, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidd
 
 const TOOLS = [
   { id: "loan", name: "Loan Calculator", sub: "Calculate monthly instalment", path: "toyota-loan-calculator/", group: "sell", color: "#0a84ff", icon: "calc" },
+  { id: "loanbal", name: "Loan Balance", sub: "Remaining months and amount, poster for WhatsApp", path: "sa-hub/loan-balance/", group: "sell", color: "#30b0c7", icon: "calc" },
   { id: "breakdown", name: "Payment Breakdown", sub: "Full cost list for the customer", path: "car-payment-breakdown/", group: "sell", color: "#34c759", icon: "receipt" },
   { id: "pricelist", name: "Price List", sub: "Every Toyota variant, updated daily", path: "toyota-price-list/", group: "sell", color: "#ff3b30", icon: "tag" },
   { id: "bankref", name: "Bank Reference Form", sub: "Required information for the bank", path: "maklumat-pelanggan/", group: "paper", color: "#7c4dff", icon: "id", share: true },
@@ -60,6 +61,7 @@ const GLYPH = {
   pricelist: `<path fill-rule="evenodd" d="M3 4.5A1.5 1.5 0 0 1 4.5 3h7.4a1.5 1.5 0 0 1 1.06.44l7.6 7.6a1.5 1.5 0 0 1 0 2.12l-7.4 7.4a1.5 1.5 0 0 1-2.12 0l-7.6-7.6A1.5 1.5 0 0 1 3 11.9z${circ(7.6, 7.6, 1.7)}"/>`,
   ehak: `<path d="M12 2.3l9.5 5v1.9h-19V7.3z"/><path d="${rr(4.4, 10.6, 2.4, 7, .5)}${rr(8.5, 10.6, 2.4, 7, .5)}${rr(13.1, 10.6, 2.4, 7, .5)}${rr(17.2, 10.6, 2.4, 7, .5)}${rr(2.5, 18.6, 19, 2.6, .7)}"/>`,
   bankref: `<path fill-rule="evenodd" d="${rr(2, 4.5, 20, 15, 3)}${circ(8, 10.2, 2.3)}M4.8 16.4c.4-2.1 1.7-3.2 3.2-3.2s2.8 1.1 3.2 3.2z${rr(13.3, 8.9, 6, 1.8, .9)}${rr(13.3, 12.9, 4.4, 1.8, .9)}"/>`,
+  loanbal: `<path fill-rule="evenodd" d="M7 2.5a1 1 0 0 1 1 1V5h8V3.5a1 1 0 1 1 2 0V5h.5A2.5 2.5 0 0 1 21 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-11A2.5 2.5 0 0 1 5.5 5H6V3.5a1 1 0 0 1 1-1zM5 10v8.5a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5V10z${rr(7, 12, 10, 2, 1)}${rr(7, 15.5, 6, 2, 1)}"/>`,
   bos: `<path fill-rule="evenodd" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z${circ(12, 10.4, 2.6)}${rr(7.4, 15, 9.2, 1.7, .85)}${rr(7.4, 18.1, 5.6, 1.7, .85)}"/>`,
   sacalc: `<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></g>`
 };
@@ -258,7 +260,7 @@ const QUICK_KEY = "hub.quick";
 /* Foto Wan berpeluk tubuh meluncur masuk: bila SA Hub dibuka, tekan tab Tools, atau kembali ke Tools dari app (Wan 9 Dec 01:00). */
 let heroAnim = true;
 const SECTIONS = [
-  { id: "sales", name: "Sales & Customer", icon: "carf", tools: ["followup", "loan", "vso", "breakdown", "pricelist"] },
+  { id: "sales", name: "Sales & Customer", icon: "carf", tools: ["followup", "loan", "loanbal", "vso", "breakdown", "pricelist"] },
   { id: "docs", name: "Documents & Admin", icon: "folderf", tools: ["ehak", "bankref", "sacalc", "bos"] }
 ];
 function quickIds() {
