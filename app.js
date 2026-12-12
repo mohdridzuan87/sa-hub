@@ -48,6 +48,7 @@ const TOOLS = [
   { id: "ehak", name: "Request e-Hak Letter", sub: "Letter to the bank for e-Hakmilik", path: "e-Hak/", group: "paper", color: "#f0a020", icon: "seal" },
   { id: "sacalc", name: "SA & Broker Comm Claim", sub: "Commission claim form", path: "sa-calculation-form/", group: "paper", color: "#ff8a00", icon: "clip" },
   { id: "bos", name: "Bill Of Sale (Dummy)", sub: "Bill of sale, Google sync", path: "bill-of-sale/", group: "paper", color: "#ff8a1f", icon: "doc" },
+  { id: "onepdf", name: "1 Pdf", sub: "I.C, payslip and statements in one PDF, ready for WhatsApp", path: "sa-hub/one-pdf/", group: "paper", color: "#f04438", icon: "layers" },
   { id: "followup", name: "Follow Up Cust", sub: "Customers, status and reminders", path: "Follow-Up-Customer/", group: "cust", color: "#a64ee8", icon: "bell" }
 ];
 const GROUPS = [["cust", "Customers"], ["sell", "Sell"], ["paper", "Paperwork"]];
@@ -67,6 +68,7 @@ const GLYPH = {
   loanscreen: `<path d="M3 15.5a9 9 0 0 1 18 0h-3.4a5.6 5.6 0 0 0-11.2 0z"/><path d="M10.9 16.4l4.1-6.2 1.7 1.1-4.3 6.1z"/><path d="${circ(12, 15.8, 2)}"/><path d="${rr(3, 19.2, 18, 2.2, 1.1)}"/>`,
   loanbal: `<path fill-rule="evenodd" d="M7 2.5a1 1 0 0 1 1 1V5h8V3.5a1 1 0 1 1 2 0V5h.5A2.5 2.5 0 0 1 21 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-11A2.5 2.5 0 0 1 5.5 5H6V3.5a1 1 0 0 1 1-1zM5 10v8.5a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5V10z${rr(7, 12, 10, 2, 1)}${rr(7, 15.5, 6, 2, 1)}"/>`,
   bos: `<path fill-rule="evenodd" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z${circ(12, 10.4, 2.6)}${rr(7.4, 15, 9.2, 1.7, .85)}${rr(7.4, 18.1, 5.6, 1.7, .85)}"/>`,
+  onepdf: `<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 8.6V19a2 2 0 0 1-2 2H9"/></g><path fill-rule="evenodd" d="M6.5 2.4h6.4l4.6 4.6v10.4a1.9 1.9 0 0 1-1.9 1.9H6.5a1.9 1.9 0 0 1-1.9-1.9V4.3a1.9 1.9 0 0 1 1.9-1.9z${rr(7.4, 10.2, 7.8, 1.6, .8)}${rr(7.4, 13.4, 7.8, 1.6, .8)}${rr(7.4, 6.8, 3.4, 1.6, .8)}"/>`,
   sacalc: `<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></g>`
 };
 const gico = t => `<span class="gi" style="--c:${t.color}"><svg viewBox="0 0 24 24" aria-hidden="true">${GLYPH[t.id] || P[t.icon]}</svg></span>`;
@@ -265,7 +267,7 @@ const QUICK_KEY = "hub.quick";
 let heroAnim = true;
 const SECTIONS = [
   { id: "sales", name: "Sales & Customer", icon: "carf", tools: ["followup", "loan", "loanscreen", "wachat", "loanbal", "vso", "breakdown", "pricelist"] },
-  { id: "docs", name: "Documents & Admin", icon: "folderf", tools: ["ehak", "bankref", "sacalc", "bos"] }
+  { id: "docs", name: "Documents & Admin", icon: "folderf", tools: ["ehak", "bankref", "sacalc", "bos", "onepdf"] }
 ];
 function quickIds() {
   let q = null;
