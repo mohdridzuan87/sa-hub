@@ -79,9 +79,14 @@
         <button type="button" class="chip" data-src="tt">TikTok</button>
       </div>
       <label>Greeting</label>
-      <div class="chips" id="grChips" style="margin-bottom:0">
+      <div class="chips" id="grChips">
         <button type="button" class="chip" data-gr="m">Muslim</button>
         <button type="button" class="chip" data-gr="n">Non-Muslim</button>
+      </div>
+      <label>Language</label>
+      <div class="chips" id="langChips" style="margin-bottom:0">
+        <button type="button" class="chip" data-lang="ms">Bahasa Melayu</button>
+        <button type="button" class="chip" data-lang="en">English</button>
       </div>
     </div>
     <details id="msgBox">
@@ -207,30 +212,41 @@
   /* First-message templates: lead source (Sales Admin / TikTok) x greeting (Muslim / non-Muslim).
      Every template is editable. Edits are saved per template on this device; "Reset to default" restores the original. */
   const TKEY = "wachat.v1.tpl", SKEY = "wachat.v1.sel";
-  const SRC = { sa: "Sales Admin", tt: "TikTok" }, GR = { m: "Muslim", n: "Non-Muslim" };
+  const SRC = { sa: "Sales Admin", tt: "TikTok" }, GR = { m: "Muslim", n: "Non-Muslim" }, LG = { ms: "Bahasa Melayu", en: "English" };
+  /* key = source - greeting - language */
   const DEFAULTS = {
-    "sa-m": "Assalamualaikum, saya Wan Jasni, Sales Advisor Toyota. Sales Admin kami ada maklumkan yang awak berminat dengan kereta Toyota. Boleh saya tahu model dan varian mana yang awak berkenan? Nanti saya sediakan harga dan anggaran ansuran untuk awak.",
-    "sa-n": "Hi, selamat sejahtera. Saya Wan Jasni, Sales Advisor Toyota. Sales Admin kami ada maklumkan yang awak berminat dengan kereta Toyota. Boleh saya tahu model dan varian mana yang awak berkenan? Nanti saya sediakan harga dan anggaran ansuran untuk awak.",
-    "tt-m": "Assalamualaikum, terima kasih sebab berminat selepas tengok video TikTok saya. Saya Wan Jasni, Sales Advisor Toyota. Boleh saya tahu model Toyota mana yang awak minat? Saya boleh bagi harga dan anggaran ansuran terus dalam WhatsApp ni.",
-    "tt-n": "Hi, terima kasih sebab berminat selepas tengok video TikTok saya. Saya Wan Jasni, Sales Advisor Toyota. Boleh saya tahu model Toyota mana yang awak minat? Saya boleh bagi harga dan anggaran ansuran terus dalam WhatsApp ni."
+    "sa-m-ms": "Assalamualaikum, saya Wan Jasni, Sales Advisor Toyota. Sales Admin kami ada maklumkan yang awak berminat dengan kereta Toyota. Boleh saya tahu model dan varian mana yang awak berkenan? Nanti saya sediakan harga dan anggaran ansuran untuk awak.",
+    "sa-n-ms": "Hi, selamat sejahtera. Saya Wan Jasni, Sales Advisor Toyota. Sales Admin kami ada maklumkan yang awak berminat dengan kereta Toyota. Boleh saya tahu model dan varian mana yang awak berkenan? Nanti saya sediakan harga dan anggaran ansuran untuk awak.",
+    "tt-m-ms": "Assalamualaikum, terima kasih sebab berminat selepas tengok video TikTok saya. Saya Wan Jasni, Sales Advisor Toyota. Boleh saya tahu model Toyota mana yang awak minat? Saya boleh bagi harga dan anggaran ansuran terus dalam WhatsApp ni.",
+    "tt-n-ms": "Hi, terima kasih sebab berminat selepas tengok video TikTok saya. Saya Wan Jasni, Sales Advisor Toyota. Boleh saya tahu model Toyota mana yang awak minat? Saya boleh bagi harga dan anggaran ansuran terus dalam WhatsApp ni.",
+    "sa-m-en": "Assalamualaikum, this is Wan Jasni, Toyota Sales Advisor. Our Sales Admin let me know that you are interested in a Toyota. May I know which model and variant you like? I will prepare the price and an estimated monthly instalment for you.",
+    "sa-n-en": "Hi, good day. This is Wan Jasni, Toyota Sales Advisor. Our Sales Admin let me know that you are interested in a Toyota. May I know which model and variant you like? I will prepare the price and an estimated monthly instalment for you.",
+    "tt-m-en": "Assalamualaikum, thank you for your interest after watching my TikTok video. This is Wan Jasni, Toyota Sales Advisor. Which Toyota model are you interested in? I can share the price and an estimated monthly instalment right here on WhatsApp.",
+    "tt-n-en": "Hi, thank you for your interest after watching my TikTok video. This is Wan Jasni, Toyota Sales Advisor. Which Toyota model are you interested in? I can share the price and an estimated monthly instalment right here on WhatsApp."
   };
   const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" ? v : d; } catch (e) { return d; } };
   let sel = jget(SKEY, {}), over = jget(TKEY, {});
   if (!SRC[sel.src]) sel.src = null;
   if (!GR[sel.gr]) sel.gr = null;
-  const tplKey = () => (sel.src && sel.gr) ? sel.src + "-" + sel.gr : null;
+  if (!LG[sel.lang]) sel.lang = "ms";
+  /* edits saved before the language option existed were Bahasa Melayu: move them to the "-ms" keys */
+  Object.keys(over).forEach(k => { if (/^(sa|tt)-[mn]$/.test(k)) { if (!over[k + "-ms"]) over[k + "-ms"] = over[k]; delete over[k]; } });
+  localStorage.setItem(TKEY, JSON.stringify(over));
+  const tplKey = () => (sel.src && sel.gr) ? sel.src + "-" + sel.gr + "-" + sel.lang : null;
   const tplText = k => (typeof over[k] === "string" && over[k].trim()) ? over[k] : DEFAULTS[k];
+  const tplName = () => SRC[sel.src] + " · " + GR[sel.gr] + " · " + LG[sel.lang];
 
   function drawTpl() {
     document.querySelectorAll("[data-src]").forEach(b => b.classList.toggle("on", b.dataset.src === sel.src));
     document.querySelectorAll("[data-gr]").forEach(b => b.classList.toggle("on", b.dataset.gr === sel.gr));
+    document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === sel.lang));
     const k = tplKey(), edited = !!k && msg.value !== DEFAULTS[k];
     $("tplReset").hidden = !edited;
     $("tplNote").textContent = k
-      ? (SRC[sel.src] + " · " + GR[sel.gr] + (edited ? " (edited, saved on this device)" : " (default text, you can edit it)"))
+      ? (tplName() + (edited ? " (edited, saved on this device)" : " (default text, you can edit it)"))
       : (sel.src || sel.gr ? "Pick both a lead source and a greeting to load the message." : "Anything you type is saved on this device.");
     $("msgSum").textContent = msg.value.trim()
-      ? "First message: " + (k ? SRC[sel.src] + " · " + GR[sel.gr] : "custom") + " (tap to edit)"
+      ? "First message: " + (k ? tplName() : "custom") + " (tap to edit)"
       : "Add a first message (optional)";
   }
   function persistSel() { localStorage.setItem(SKEY, JSON.stringify(sel)); }
@@ -249,6 +265,11 @@
   $("grChips").addEventListener("click", e => {
     const b = e.target.closest("[data-gr]"); if (!b) return;
     sel.gr = sel.gr === b.dataset.gr ? null : b.dataset.gr;
+    persistSel(); loadTpl(); drawTpl();
+  });
+  $("langChips").addEventListener("click", e => {
+    const b = e.target.closest("[data-lang]"); if (!b) return;
+    sel.lang = b.dataset.lang;
     persistSel(); loadTpl(); drawTpl();
   });
   $("tplReset").addEventListener("click", () => {
