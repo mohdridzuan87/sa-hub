@@ -240,7 +240,7 @@ function guessByName(fn) {
 
 /* Content guess: keyword score per document type, read from the text of the photo or PDF. */
 const RULES = {
-  ic: [[/KAD\s*PENGENALAN/, 6], [/MY\s?KAD/, 5], [/WARGANEGARA/, 3], [/PENDAFTARAN\s*NEGARA/, 4], [/KETUA\s*PENGARAH\s*PENDAFTARAN/, 3], [/TOUCH\s*['’‘`]?\s*N\s*['’‘`]?\s*GO/, 3], [/\b\d{6}\s?-\s?\d{2}\s?-\s?\d{4}\b/, 3], [/MALAYSIA/, 1], [/\b(LELAKI|PEREMPUAN)\b/, 2], [/IDENTITY\s*CARD/, 4]],
+  ic: [[/KAD\s*PENGENALAN/, 6], [/MY\s?KAD/, 5], [/WARGANEGARA/, 3], [/PENDAFTARAN\s*NEGARA/, 4], [/KETUA\s*PENGARAH(?!\s*(PENGANGKUTAN|HASIL))/, 5], [/TOUCH\s*['’‘`]?\s*N\s*['’‘`]?\s*GO/, 3], [/\b\d{6}\s?-\s?\d{2}\s?-\s?\d{4}\b/, 3], [/MALAYSIA/, 1], [/\b(LELAKI|PEREMPUAN)\b/, 2], [/IDENTITY\s*CARD/, 4]],
   lic: [[/LESEN\s*MEMANDU/, 7], [/DRIVING\s*LICEN[CS]E/, 7], [/\bLESEN\b/, 3], [/\bCDL\b/, 3], [/PENGANGKUTAN\s*JALAN|\bJPJ\b/, 3], [/TEMPOH\s*SAH\s*LAKU|VALIDITY/, 2], [/\bKELAS\b/, 1], [/KETUA\s*PENGARAH\s*PENGANGKUTAN/, 5], [/MOTOKAR|MOTOSIKAL|MOTOR\s*(CAR|CYCLE)/, 3], [/TRAKTOR|TRACTOR/, 2], [/UNLADEN\s*WEIGHT|TIDAK\s*MELEBIHI/, 2], [/HUKUMAN\s*MAHKAMAH|COURT\s*CONVICTION/, 2], [/\bJPJL?\s?\d/, 3]],
   pay: [[/PAY\s?SLIP/, 7], [/SLIP\s*GAJI/, 7], [/PENYATA\s*GAJI/, 3], [/GAJI\s*POKOK|BASIC\s*(SALARY|PAY)/, 3], [/NET\s*(PAY|SALARY|WAGES)|GAJI\s*BERSIH/, 3], [/GROSS\s*(PAY|SALARY)|GAJI\s*KASAR/, 2], [/DEDUCTIONS?|POTONGAN/, 2], [/EARNINGS|PENDAPATAN/, 1], [/SOCSO|PERKESO/, 2], [/\bEIS\b/, 1], [/\bPCB\b|\bMTD\b/, 2], [/ALLOWANCES?|ELAUN/, 2], [/OVERTIME/, 1], [/PAY\s*PERIOD|BULAN\s*GAJI/, 2]],
   bank: [[/BANK\s*STATEMENT/, 7], [/PENYATA\s*(AKAUN|BANK)/, 7], [/STATEMENT\s*OF\s*ACCOUNT/, 6], [/ACCOUNT\s*STATEMENT/, 6], [/(OPENING|BEGINNING|BROUGHT\s*FORWARD)\s*BALANCE|BAKI\s*(PERMULAAN|AWAL|DIBAWA)/, 3], [/(CLOSING|ENDING)\s*BALANCE|BAKI\s*(PENUTUP|AKHIR)/, 3], [/\bDEBIT\b/, 1], [/\bCREDIT\b|\bKREDIT\b/, 1], [/ACCOUNT\s*(NO|NUMBER)|NO\.?\s*AKAUN/, 2], [/STATEMENT\s*DATE|TARIKH\s*PENYATA/, 3], [/TRANSACTION|TRANSAKSI/, 1], [/\bBALANCE\b|\bBAKI\b/, 1], [/MAYBANK|CIMB|PUBLIC\s*BANK|\bRHB\b|HONG\s*LEONG|BANK\s*ISLAM|AMBANK|BANK\s*RAKYAT|\bBSN\b|AFFIN|ALLIANCE\s*BANK|OCBC|\bUOB\b|HSBC|STANDARD\s*CHARTERED|AGROBANK|\bMBSB\b|BANK\s*MUAMALAT/, 2]],
@@ -452,6 +452,16 @@ async function readText(it) {   // -> { parts: [{ text, conf }], rot }
 
 /* ---------- Scan queue: one file at a time. Sorts unknown files and reads the name from I.C / License. ---------- */
 const needScan = it => (!it.cat && !it.scanned) || ((it.cat === "ic" || it.cat === "lic") && !it.nameDone);
+/* Front before back within the I.C and License groups. "Ketua Pengarah" (Pendaftaran Negara / Pengangkutan Jalan) marks
+   the back. Done once, when the photo is read, so the up / down buttons can still change it afterwards. */
+function placeSide(d, it) {
+  if (it.cat !== "ic" && it.cat !== "lic") return;
+  const isBack = x => !!x.txt && BACK.test(x.txt), same = d.items.filter(x => x !== it && x.cat === it.cat);
+  if (!same.length) return;
+  const i = d.items.indexOf(it); d.items.splice(i, 1);
+  if (isBack(it)) d.items.splice(d.items.lastIndexOf(same[same.length - 1]) + 1, 0, it);
+  else { const fb = same.find(isBack); d.items.splice(fb ? d.items.indexOf(fb) : i, 0, it); }
+}
 function applyScan(it, r) {
   const text = joinParts(r.parts);
   it.txt = text.slice(0, 6000);
@@ -471,6 +481,7 @@ async function pumpScan() {
         const r = await readText(it);
         if (r.rot) await turnPhoto(it, r.rot);     // straighten a sideways photo so it is upright in the PDF too
         applyScan(it, r);
+        placeSide(owner, it);
       } catch (e) {
         it.scanning = false;
         if (e && e.message === "OCR_LOAD") { ocrErr = true; break; }
