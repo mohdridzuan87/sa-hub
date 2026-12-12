@@ -70,6 +70,15 @@
   .lnk{font:inherit;font-size:13px;font-weight:600;border:0;background:transparent;color:var(--blue);cursor:pointer;padding:4px 0;white-space:nowrap}
   .lnk[hidden]{display:none}
   .none{font-size:13px;color:var(--sub);padding:6px 4px}
+  .drv{margin-left:auto;position:relative;width:34px;height:34px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .drv svg{width:17px;height:15px}
+  .drv i{position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;border:2px solid #f5f5f7;background:#8e8e93}
+  .drv.ok i{background:#34c759}.drv.busy i{background:#ff9f0a}.drv.err i{background:#e30000}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+  .sheet[hidden],.btn[hidden]{display:none}
+  .sheetbox{background:#fff;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));width:100%;max-width:640px}
+  .sheetp{font-size:14px;line-height:1.4;color:var(--sub);margin:6px 0}.sheetp.err{color:#e30000}.sheetp:empty{display:none}
+  .sheetbox .row{margin-top:12px}
   .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(29,29,31,.92);color:#fff;font-size:15px;padding:12px 18px;border-radius:980px;opacity:0;transition:.25s;pointer-events:none}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -79,6 +88,7 @@
   <div class="hd">
     <p class="eyebrow">SA Hub</p>
     <h1>Customer Lead To Whatsapp.</h1>
+    <button type="button" class="drv off" id="drv" aria-label="Google Drive sync"><svg viewBox="0 0 87.3 78" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg><i></i></button>
   </div>
 
   <div class="card">
@@ -153,6 +163,21 @@
     <ul class="recent" id="recent"></ul>
   </div>
 </div>
+<script src="wa-config.js"></script>
+<script src="../drive.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheetbox">
+    <h2>Google Drive sync</h2>
+    <p class="sheetp" id="drvState">Not connected.</p>
+    <p class="sheetp" id="drvEmail"></p>
+    <p class="sheetp err" id="drvMsg"></p>
+    <p class="sheetp">Your leads and edited messages are saved to the file Data Lead To Whatsapp in the Drive folder SA Hub Data, so every phone shows the same numbers.</p>
+    <p class="sheetp" id="drvNote"></p>
+    <div class="row"><button type="button" class="btn" id="drvIn">Sign in with Google</button><button type="button" class="btn" id="drvSync" hidden>Sync now</button></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn ghost" id="drvOut" hidden>Disconnect</button><button type="button" class="btn ghost" data-close>Close</button></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 (function () {
@@ -215,7 +240,7 @@
     return seed;
   }
   function saveLog(r) { localStorage.setItem(LKEY, JSON.stringify(r.slice(-5000))); }
-  function addLog(d, s) { const r = loadLog(); r.push({ d: d, t: Date.now(), s: s || null }); saveLog(r); drawRecent(); }
+  function addLog(d, s) { const r = loadLog(); r.push({ d: d, t: Date.now(), s: s || null }); saveLog(r); drawRecent(); schedule(2500); }
   let per = localStorage.getItem(PKEY); if (!PER[per]) per = "7";
   function ago(t) {
     const m = Math.round((Date.now() - t) / 60000);
@@ -274,7 +299,7 @@
   $("recent").addEventListener("click", e => {
     const g = e.target.closest("[data-d]"), x = e.target.closest("[data-x]");
     if (g) { num.value = pretty(g.dataset.d); refresh(); window.scrollTo({ top: 0, behavior: "smooth" }); toast("Number ready, tap Open in WhatsApp"); }
-    if (x && confirm("Remove " + pretty(x.dataset.x) + " from your leads count?")) { saveLog(loadLog().filter(i => i.d !== x.dataset.x)); drawRecent(); }
+    if (x && confirm("Remove " + pretty(x.dataset.x) + " from your leads count?")) { saveLog(loadLog().filter(i => i.d !== x.dataset.x)); const gn = jget(GKEY, {}); gn[x.dataset.x] = Date.now(); localStorage.setItem(GKEY, JSON.stringify(gn)); drawRecent(); schedule(2500); }
   });
   $("tabs").addEventListener("click", e => {
     const b = e.target.closest("[data-p]"); if (!b) return;
@@ -360,7 +385,7 @@
   });
   $("tplReset").addEventListener("click", () => {
     const k = tplKey(); if (!k) return;
-    delete over[k]; localStorage.setItem(TKEY, JSON.stringify(over));
+    delete over[k]; localStorage.setItem(TKEY, JSON.stringify(over)); touchTpl(k);
     msg.value = DEFAULTS[k]; localStorage.setItem(MKEY, msg.value);
     drawTpl(); toast("Default text restored");
   });
@@ -369,10 +394,110 @@
     const k = tplKey();
     if (k) {
       if (msg.value === DEFAULTS[k]) delete over[k]; else over[k] = msg.value;
-      localStorage.setItem(TKEY, JSON.stringify(over));
+      localStorage.setItem(TKEY, JSON.stringify(over)); touchTpl(k);
     }
     drawTpl();
   });
+  /* ---- Google Drive sync: file "Data Lead To Whatsapp" in the Drive folder "SA Hub Data" (same folder as SA Hub).
+     Merges by union: every opened chat (log), removed customers (tombstones) and edited templates (newest edit wins). ---- */
+  const GKEY = "wachat.v1.gone", TTKEY = "wachat.v1.tplt", EKEY = "wachat.v1.email", embedded = window.top !== window;
+  let syncState = "off", syncMsg = "", lastSync = 0, syncTimer = 0, syncBusy = false, syncAgain = false;
+  const sorted = o => { const r = {}; Object.keys(o).sort().forEach(k => { r[k] = o[k]; }); return r; };
+  function norm(x) {
+    x = x && typeof x === "object" ? x : {};
+    const g = {}, lg = {}, tp = {}, tt = {};
+    Object.keys(x.gone || {}).forEach(k => { if (+x.gone[k] > 0) g[k] = +x.gone[k]; });
+    (Array.isArray(x.log) ? x.log : []).forEach(e => {
+      if (!e || !e.d || !(e.t > 0) || g[e.d] >= e.t) return;
+      const kk = e.d + "|" + e.t;
+      if (!lg[kk] || (!lg[kk].s && e.s)) lg[kk] = { d: String(e.d), t: +e.t, s: e.s || null };
+    });
+    Object.keys(x.tplT || {}).forEach(k => { tt[k] = +x.tplT[k] || 0; });
+    Object.keys(x.tpl || {}).forEach(k => { if (typeof x.tpl[k] === "string" && x.tpl[k].trim()) { tp[k] = x.tpl[k]; if (!(k in tt)) tt[k] = 1; } });
+    return { app: "wachat", v: 1, log: Object.keys(lg).map(k => lg[k]).sort((a, b) => a.t - b.t || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)), gone: sorted(g), tpl: sorted(tp), tplT: sorted(tt) };
+  }
+  function merge(a, b) {
+    const g = Object.assign({}, a.gone); Object.keys(b.gone).forEach(k => { g[k] = Math.max(g[k] || 0, b.gone[k]); });
+    const tt = {}, tp = {};
+    new Set(Object.keys(a.tplT).concat(Object.keys(b.tplT))).forEach(k => {
+      const ta = a.tplT[k] || 0, tb = b.tplT[k] || 0, va = a.tpl[k], vb = b.tpl[k];
+      let win = ta >= tb ? va : vb;
+      if (ta === tb && typeof va === "string" && typeof vb === "string" && vb > va) win = vb; /* same time, different text: same winner on every device */
+      tt[k] = Math.max(ta, tb);
+      if (typeof win === "string") tp[k] = win;
+    });
+    return norm({ log: a.log.concat(b.log), gone: g, tpl: tp, tplT: tt });
+  }
+  const localSnap = () => norm({ log: loadLog(), gone: jget(GKEY, {}), tpl: over, tplT: jget(TTKEY, {}) });
+  function applyLocal(m) {
+    saveLog(m.log);
+    localStorage.setItem(GKEY, JSON.stringify(m.gone));
+    localStorage.setItem(TTKEY, JSON.stringify(m.tplT));
+    over = Object.assign({}, m.tpl); localStorage.setItem(TKEY, JSON.stringify(over));
+    drawRecent();
+    const k = tplKey();
+    if (k && document.activeElement !== msg && msg.value !== tplText(k)) { msg.value = tplText(k); localStorage.setItem(MKEY, msg.value); }
+    drawTpl();
+  }
+  function touchTpl(k) { const t = jget(TTKEY, {}); t[k] = Date.now(); localStorage.setItem(TTKEY, JSON.stringify(t)); schedule(2500); }
+  function schedule(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(false), ms); }
+  function setSync(st, m) {
+    syncState = st; syncMsg = m || "";
+    $("drv").className = "drv " + st;
+    renderSheet();
+  }
+  async function syncNow(manual) {
+    if (!window.Drive || !Drive.connected()) { setSync("off", manual ? "Sign in with Google first." : ""); return; }
+    if (syncBusy) { syncAgain = true; return; }
+    syncBusy = true; setSync("busy");
+    try {
+      const files = await Drive.findFiles();
+      let m = localSnap(), prim = null;
+      for (const f of files) {
+        const d = await Drive.read(f.id);
+        if (!d || d.app !== "wachat") throw new Error("REMOTE_UNREADABLE");
+        const n = norm(d); m = merge(m, n);
+        if (!prim) prim = { id: f.id, sig: JSON.stringify(n) };
+      }
+      applyLocal(m);
+      if (!prim) await Drive.create(m); else if (prim.sig !== JSON.stringify(m)) await Drive.update(prim.id, m);
+      lastSync = Date.now(); setSync("ok");
+    } catch (e) {
+      const t = e && e.message || "";
+      if (t === "AUTH_EXPIRED" || t === "popup_failed_to_open" || t === "popup_closed") setSync("off", "Sign in with Google again.");
+      else if (t === "REMOTE_UNREADABLE") setSync("err", "The Drive file could not be read, so nothing was changed.");
+      else setSync("err", "Couldn't sync right now. It will try again.");
+    } finally { syncBusy = false; if (syncAgain) { syncAgain = false; schedule(500); } }
+  }
+  function renderSheet() {
+    const on = !!window.Drive && Drive.connected();
+    $("drvState").textContent = syncState === "busy" ? "Syncing…" : on ? (lastSync ? "Connected. Last sync " + ago(lastSync) + "." : "Connected.") : "Not connected.";
+    $("drvMsg").textContent = syncMsg;
+    $("drvEmail").textContent = on && localStorage.getItem(EKEY) ? localStorage.getItem(EKEY) : "";
+    $("drvIn").hidden = on; $("drvSync").hidden = !on; $("drvOut").hidden = !on || embedded;
+    $("drvNote").textContent = embedded ? "Uses the Google sign-in of SA Hub." : "";
+  }
+  $("drv").addEventListener("click", () => { renderSheet(); $("sheet").hidden = false; });
+  $("sheet").addEventListener("click", e => { if (e.target.id === "sheet" || e.target.closest("[data-close]")) $("sheet").hidden = true; });
+  $("drvSync").addEventListener("click", () => syncNow(true));
+  $("drvIn").addEventListener("click", async () => {
+    if (!window.Drive) { setSync("err", "Google Drive could not load. Check the internet."); return; }
+    try {
+      setSync("busy", "Opening Google…");
+      await Drive.getToken(true);
+      Drive.email().then(em => { if (em) { localStorage.setItem(EKEY, em); renderSheet(); } });
+      await syncNow(true);
+    } catch (e) { setSync("off", "Couldn't connect to Google. Try again."); }
+  });
+  $("drvOut").addEventListener("click", () => {
+    if (!confirm("Disconnect Google Drive on this device? Your leads stay on this phone and in Drive.")) return;
+    Drive.forget(); localStorage.removeItem(EKEY); setSync("off", "Disconnected.");
+  });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) schedule(800); });
+  setInterval(() => { if (!document.hidden) syncNow(false); }, 60000);
+  setSync(window.Drive && Drive.connected() ? "ok" : "off");
+  if (window.Drive && Drive.connected()) schedule(1200);
+
   msg.value = tplKey() ? tplText(tplKey()) : (localStorage.getItem(MKEY) || "");
   drawTpl();
   if (msg.value.trim()) $("msgBox").open = true;
