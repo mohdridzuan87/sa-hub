@@ -215,10 +215,14 @@ let issues = [], renderPending = false, built = null, prebuildT = 0;
 
 /* ---------- Sorting ---------- */
 const sorted = d => d.items.map((it, i) => [it, i]).sort((a, b) => catIdx(a[0].cat) - catIdx(b[0].cat) || a[1] - b[1]).map(x => x[0]);
+const KEYW = /^(BIN|BINTI|BINTE|BT|BTE|ANAK|A\/L|A\/P|S\/O|D\/O)$/;
 const tidyName = s => {
-  const w = s.split(" ").filter(Boolean);
+  let w = s.split(" ").filter(Boolean);
   while (w.length && w[0].length < 2) w.shift();
   while (w.length && w[w.length - 1].length < 2) w.pop();
+  const k = w.findIndex(x => KEYW.test(x));
+  if (k >= 0) { let e = k + 1; while (e < w.length && w[e].replace(/[^A-Z]/g, "").length >= 3) e++; w = w.slice(0, e); }   // only real words follow BIN / BINTI: stop at stray letters from the card background
+  else while (w.length > 2 && /^[^AEIOU]{1,3}$/.test(w[w.length - 1])) w.pop();
   return w.length >= 2 && w.length <= 9 ? w.join(" ") : "";
 };
 
@@ -236,8 +240,8 @@ function guessByName(fn) {
 
 /* Content guess: keyword score per document type, read from the text of the photo or PDF. */
 const RULES = {
-  ic: [[/KAD\s*PENGENALAN/, 6], [/MY\s?KAD/, 5], [/WARGANEGARA/, 3], [/PENDAFTARAN\s*NEGARA/, 4], [/\b\d{6}\s?-\s?\d{2}\s?-\s?\d{4}\b/, 3], [/MALAYSIA/, 1], [/\b(LELAKI|PEREMPUAN)\b/, 2], [/IDENTITY\s*CARD/, 4]],
-  lic: [[/LESEN\s*MEMANDU/, 7], [/DRIVING\s*LICEN[CS]E/, 7], [/\bLESEN\b/, 3], [/\bCDL\b/, 3], [/PENGANGKUTAN\s*JALAN|\bJPJ\b/, 3], [/TEMPOH\s*SAH\s*LAKU|VALIDITY/, 2], [/\bKELAS\b/, 1]],
+  ic: [[/KAD\s*PENGENALAN/, 6], [/MY\s?KAD/, 5], [/WARGANEGARA/, 3], [/PENDAFTARAN\s*NEGARA/, 4], [/KETUA\s*PENGARAH\s*PENDAFTARAN/, 3], [/TOUCH\s*['’‘`]?\s*N\s*['’‘`]?\s*GO/, 3], [/\b\d{6}\s?-\s?\d{2}\s?-\s?\d{4}\b/, 3], [/MALAYSIA/, 1], [/\b(LELAKI|PEREMPUAN)\b/, 2], [/IDENTITY\s*CARD/, 4]],
+  lic: [[/LESEN\s*MEMANDU/, 7], [/DRIVING\s*LICEN[CS]E/, 7], [/\bLESEN\b/, 3], [/\bCDL\b/, 3], [/PENGANGKUTAN\s*JALAN|\bJPJ\b/, 3], [/TEMPOH\s*SAH\s*LAKU|VALIDITY/, 2], [/\bKELAS\b/, 1], [/KETUA\s*PENGARAH\s*PENGANGKUTAN/, 5], [/MOTOKAR|MOTOSIKAL|MOTOR\s*(CAR|CYCLE)/, 3], [/TRAKTOR|TRACTOR/, 2], [/UNLADEN\s*WEIGHT|TIDAK\s*MELEBIHI/, 2], [/HUKUMAN\s*MAHKAMAH|COURT\s*CONVICTION/, 2], [/\bJPJL?\s?\d/, 3]],
   pay: [[/PAY\s?SLIP/, 7], [/SLIP\s*GAJI/, 7], [/PENYATA\s*GAJI/, 3], [/GAJI\s*POKOK|BASIC\s*(SALARY|PAY)/, 3], [/NET\s*(PAY|SALARY|WAGES)|GAJI\s*BERSIH/, 3], [/GROSS\s*(PAY|SALARY)|GAJI\s*KASAR/, 2], [/DEDUCTIONS?|POTONGAN/, 2], [/EARNINGS|PENDAPATAN/, 1], [/SOCSO|PERKESO/, 2], [/\bEIS\b/, 1], [/\bPCB\b|\bMTD\b/, 2], [/ALLOWANCES?|ELAUN/, 2], [/OVERTIME/, 1], [/PAY\s*PERIOD|BULAN\s*GAJI/, 2]],
   bank: [[/BANK\s*STATEMENT/, 7], [/PENYATA\s*(AKAUN|BANK)/, 7], [/STATEMENT\s*OF\s*ACCOUNT/, 6], [/ACCOUNT\s*STATEMENT/, 6], [/(OPENING|BEGINNING|BROUGHT\s*FORWARD)\s*BALANCE|BAKI\s*(PERMULAAN|AWAL|DIBAWA)/, 3], [/(CLOSING|ENDING)\s*BALANCE|BAKI\s*(PENUTUP|AKHIR)/, 3], [/\bDEBIT\b/, 1], [/\bCREDIT\b|\bKREDIT\b/, 1], [/ACCOUNT\s*(NO|NUMBER)|NO\.?\s*AKAUN/, 2], [/STATEMENT\s*DATE|TARIKH\s*PENYATA/, 3], [/TRANSACTION|TRANSAKSI/, 1], [/\bBALANCE\b|\bBAKI\b/, 1], [/MAYBANK|CIMB|PUBLIC\s*BANK|\bRHB\b|HONG\s*LEONG|BANK\s*ISLAM|AMBANK|BANK\s*RAKYAT|\bBSN\b|AFFIN|ALLIANCE\s*BANK|OCBC|\bUOB\b|HSBC|STANDARD\s*CHARTERED|AGROBANK|\bMBSB\b|BANK\s*MUAMALAT/, 2]],
   epf: [[/KUMPULAN\s*WANG\s*SIMPANAN\s*PEKERJA/, 7], [/EMPLOYEES?\s*PROVIDENT\s*FUND/, 7], [/PENYATA\s*AHLI|MEMBERS?\s*STATEMENT|STATEMENT\s*OF\s*MEMBER/, 5], [/I-?\s?AKAUN/, 3], [/\bKWSP\b/, 2], [/\bEPF\b/, 2], [/NO\.?\s*(AHLI|KWSP)|MEMBER\s*(NO|NUMBER)/, 3], [/CARUMAN|CONTRIBUTION/, 2], [/AKAUN\s*[123]|ACCOUNT\s*[123]/, 2], [/DIVIDEN/, 2]],
@@ -252,14 +256,21 @@ function classify(text) {
 /* Name on the I.C (the lines under the I.C number) or on the License (after "NAMA / NAME"). Best effort, the name box can be edited. */
 const ADDR = /\b(JALAN|JLN|LORONG|LRG|TAMAN|TMN|KAMPUNG|KG|LOT|BLOK|BLK|BATU|PPR|PANGSAPURI|APARTMENT|APT|FLAT|KONDOMINIUM|BANDAR|PERSIARAN|LEBUH|SERI|SEKSYEN|WARGANEGARA|ISLAM|LELAKI|PEREMPUAN|WILAYAH|PERSEKUTUAN|SELANGOR|JOHOR|KEDAH|PERAK|PAHANG|PERLIS|PINANG|SABAH|SARAWAK|KELANTAN|TERENGGANU|MELAKA|SEMBILAN|LUMPUR|LABUAN|PUTRAJAYA|MALAYSIA|KAD|PENGENALAN|MYKAD|LESEN|MEMANDU|KELAS|JABATAN|DRIVING|LICENCE|LICENSE|NAMA|NAME)\b/;
 const NAMEKEY = /(^| )(BIN|BINTI|BT|BTE|ANAK|A\/L|A\/P)( |$)/;
+const BAD = /KERAJAAN|MALAYSIA|PENGENALAN|IDENTITY|NATIONALITY|WARGANEGARA|LICEN[CS]E|MEMANDU|TOUCH|KETUA|PENGARAH|PENDAFTARAN/;   // card headings and the micro-print behind the I.C
+const BACK = /KETUA\s*PENGARAH|PENDAFTARAN\s*NEGARA|TOUCH\s*['’‘`]?\s*N\b|\bCHIP\b|UNLADEN|HUKUMAN\s*MAHKAMAH|COURT\s*CONVICTION|\bJPJL?\d/i;   // the back of an I.C / License: no name on it
+const junkTok = t => t.length > 18 || /(.)\1\1/.test(t) || /[BCDFGHJKLMNPQRSTVWXYZ]{5,}/.test(t);   // not a real name word
 function nameLine(l) {
   if (/\d/.test(l)) return "";
-  const s = l.toUpperCase().replace(/[^A-Z'@.\/ \-]/g, " ").replace(/\s+/g, " ").trim();
-  if (s.length < 3 || ADDR.test(s)) return "";
+  let s = l.toUpperCase().replace(/[^A-Z'@.\/ \-]/g, " ").replace(/\s+/g, " ").trim();
+  const toks = s.split(" "), bad = toks.findIndex(junkTok);
+  if (bad === 0) return "";
+  if (bad > 0) s = toks.slice(0, bad).join(" ");   // cut the line where the rubbish starts
+  if (s.length < 3 || ADDR.test(s) || BAD.test(s)) return "";
   const letters = (s.match(/[A-Z]/g) || []).length;
   return letters >= 3 && letters / s.replace(/[ ]/g, "").length >= 0.8 ? s : "";
 }
 function extractName(text, cat) {
+  if (BACK.test(String(text || ""))) return "";
   const lines = String(text || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
   const out = [];
   if (cat === "lic") {
@@ -284,13 +295,26 @@ function extractName(text, cat) {
       const n = nameLine(lines[j]);
       if (n && NAMEKEY.test(n)) {
         out.push(n);
-        const nx = lines[j + 1] && nameLine(lines[j + 1]);
-        if (nx && nx.split(" ").length <= 3 && !NAMEKEY.test(nx)) out.push(nx);
+        const nx = lines[j + 1] && nameLine(lines[j + 1]);   // a long name wraps onto a second line: one or two real words
+        if (nx && !NAMEKEY.test(nx) && nx.split(" ").length <= 2 && nx.split(" ").every(t => t.replace(/[^A-Z]/g, "").length >= 3)) out.push(nx);
         break;
       }
     }
   }
+  if (!out.length && cat === "lic") {   // a License has no "NAMA" label: the name sits just above "Warganegara / Nationality"
+    const i = lines.findIndex(l => /WARGANEGARA|NATIONALITY/i.test(l));
+    for (let j = i - 1; i > 0 && j >= 0 && out.length < 3; j--) { const n = nameLine(lines[j]); if (!n) break; out.unshift(n); }
+  }
   return tidyName(out.join(" "));
+}
+const SEP = "\n=====\n";   // the readings of one file are kept in one text, best reading first
+/* The name from the best reading; if another reading has the same name but longer (a hologram can hide the last word
+   in one reading), take the longer one. */
+function bestName(text, cat) {
+  const all = String(text || "").split(SEP).map(t => extractName(t, cat)).filter(Boolean);
+  let n = all[0] || "";
+  for (const d of all) if (n && d.startsWith(n + " ")) n = d;
+  return n;
 }
 function autoName(d) {
   const s = sorted(d);
@@ -322,18 +346,23 @@ function loadOcr() {
   if (window.Tesseract) return Promise.resolve();
   return ocrLoad || (ocrLoad = loadScript(OCR_SRC, { integrity: OCR_SRI, crossOrigin: "anonymous" }).catch(e => { ocrLoad = null; throw e; }));
 }
-async function ocrRun(cv) {
+/* One reading: page-segmentation mode psm ("3" = find the blocks itself, "6" = one block). Words Tesseract is nearly
+   sure are rubbish (confidence under 20, mostly the card's background pattern) are dropped. */
+async function ocrRun(cv, psm) {
   try { await loadOcr(); if (!ocr) ocr = await Tesseract.createWorker("eng"); } catch (e) { ocr = null; throw new Error("OCR_LOAD"); }
-  const r = await ocr.recognize(cv);
-  return { text: r.data.text || "", conf: r.data.confidence || 0 };
+  await ocr.setParameters({ tessedit_pageseg_mode: psm || "6" });
+  const r = await ocr.recognize(cv), L = r.data.lines;
+  const text = L && L.length ? L.map(l => l.words.filter(w => w.confidence >= 20).map(w => w.text).join(" ")).filter(Boolean).join("\n") : (r.data.text || "");
+  return { text, conf: r.data.confidence || 0 };
 }
-const ocrText = async cv => (await ocrRun(cv)).text;
-/* Gallery photos are often dim, glossy or low contrast: grey them and stretch the contrast before reading. */
-function prep(cv) {
+/* Gallery photos are often dim, glossy or low contrast. mode "max" keeps the darkest-channel value (dark print on a
+   blue or yellow card stays dark, the coloured background pattern turns light); "luma" is the plain grey picture.
+   Either way the contrast is stretched before reading. */
+function prep(cv, mode) {
   const w = cv.width, h = cv.height, c = document.createElement("canvas"); c.width = w; c.height = h;
   const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(cv, 0, 0);
-  const im = x.getImageData(0, 0, w, h), d = im.data, hist = new Uint32Array(256), n = w * h;
-  for (let i = 0; i < d.length; i += 4) { const g = (d[i] * 77 + d[i + 1] * 151 + d[i + 2] * 28) >> 8; d[i] = g; hist[g]++; }
+  const im = x.getImageData(0, 0, w, h), d = im.data, hist = new Uint32Array(256), n = w * h, mx = mode === "max";
+  for (let i = 0; i < d.length; i += 4) { const g = mx ? Math.max(d[i], d[i + 1], d[i + 2]) : (d[i] * 77 + d[i + 1] * 151 + d[i + 2] * 28) >> 8; d[i] = g; hist[g]++; }
   let lo = 0, hi = 255, a = 0;
   for (; lo < 255; lo++) { a += hist[lo]; if (a >= n * 0.01) break; }
   for (a = 0; hi > 0; hi--) { a += hist[hi]; if (a >= n * 0.01) break; }
@@ -351,19 +380,35 @@ function rotCanvas(src, deg, maxEdge) {
   x.translate(c.width / 2, c.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(src, -w / 2, -h / 2, w, h);
   return c;
 }
-/* Does this reading do the job for this file? Unsorted: the type is recognised. I.C / License: a name was found. */
-const readOk = (it, t) => it.cat ? (it.cat === "ic" || it.cat === "lic" ? !!extractName(t, it.cat) : true) : !!classify(t);
-/* Read a photo. If the words come out as rubbish the photo is probably sideways or upside down (a card held across a
-   portrait phone): try the other turns and, when one reads, report the turn so the photo can be straightened. */
+/* The readings of one file, best first, as one text. */
+const joinParts = ps => ps.slice().sort((a, b) => b.conf - a.conf).map(p => p.text).join(SEP);
+/* Does this reading do the job for this file? Unsorted: the type is recognised. I.C / License: a name was found
+   (or it is the back of the card, which has none). */
+function readOk(it, ps) {
+  const t = joinParts(ps), cat = it.cat || classify(t);
+  if (!cat) return false;
+  return cat === "ic" || cat === "lic" ? !!bestName(t, cat) || BACK.test(t) : true;
+}
+/* A second reading with the plain grey picture: it picks up what the first missed (on an I.C: the number and the title). */
+async function finish(cv, it, a) {
+  const ps = [a];
+  if (!readOk(it, ps)) ps.push(await ocrRun(prep(cv, "luma"), "6"));
+  return ps;
+}
+const charCount = ps => ps.reduce((n, p) => n + p.text.replace(/\s/g, "").length, 0);
+/* Read a photo. If that does not work and little text came out, the photo is probably sideways or upside down (a card
+   held across a portrait phone): try the other turns and, when one reads, report the turn so the photo can be
+   straightened. (Tesseract's own confidence is no guide to the turn: it can be sure of rubbish.) */
 async function readPhoto(it) {
-  const base = await toCanvas(it.blob, MAXE);
-  const first = await ocrRun(prep(base));
-  if (readOk(it, first.text) || first.conf >= 70) return { text: first.text, rot: 0 };
+  const base = await toCanvas(it.blob, MAXE, 1600);
+  const ps = await finish(base, it, await ocrRun(prep(base, "max"), "3"));
+  if (readOk(it, ps) || charCount(ps) >= 200) return { parts: ps, rot: 0 };
   for (const deg of [90, 270, 180]) {
-    const r = await ocrRun(prep(rotCanvas(base, deg, 1500)));
-    if (readOk(it, r.text)) return { text: r.text, rot: deg };
+    const up = rotCanvas(base, deg, MAXE);   // full size: a smaller picture reads worse
+    const q = await finish(up, it, await ocrRun(prep(up, "max"), "3"));
+    if (readOk(it, q)) return { parts: q, rot: deg };
   }
-  return { text: first.text, rot: 0 };
+  return { parts: ps, rot: 0 };
 }
 async function turnPhoto(it, deg) {
   const bmp = await createImageBitmap(it.blob), c = rotCanvas(bmp, deg);
@@ -377,15 +422,15 @@ function loadPdfjs() {
   if (window.pdfjsLib) return Promise.resolve(pdfjsLib);
   return pdfjsLoad || (pdfjsLoad = loadScript("vendor/pdf.min.js").then(() => { pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("vendor/pdf.worker.min.js", location.href).href; return pdfjsLib; }).catch(e => { pdfjsLoad = null; throw e; }));
 }
-async function toCanvas(blob, maxEdge) {
-  const bmp = await createImageBitmap(blob);
-  const k = Math.max(bmp.width, bmp.height) > maxEdge ? maxEdge / Math.max(bmp.width, bmp.height) : 1;
+async function toCanvas(blob, maxEdge, minEdge) {   // shrink to maxEdge; a small photo (a downsized WhatsApp copy) is enlarged to minEdge so the print is big enough to read
+  const bmp = await createImageBitmap(blob), big = Math.max(bmp.width, bmp.height);
+  const k = big > maxEdge ? maxEdge / big : minEdge && big < minEdge ? Math.min(2.5, minEdge / big) : 1;
   const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+  const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
   if (bmp.close) bmp.close();
   return c;
 }
-async function readText(it) {   // -> { text, rot }
+async function readText(it) {   // -> { parts: [{ text, conf }], rot }
   if (it.kind === "img") return readPhoto(it);
   const lib = await loadPdfjs();
   const doc = await lib.getDocument({ data: new Uint8Array(await it.blob.arrayBuffer()) }).promise;
@@ -399,19 +444,20 @@ async function readText(it) {   // -> { text, rot }
       const pg = await doc.getPage(1), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: Math.min(3, MAXE / Math.max(v0.width, v0.height)) });
       const cv = document.createElement("canvas"); cv.width = Math.round(v.width); cv.height = Math.round(v.height);
       await pg.render({ canvasContext: cv.getContext("2d"), viewport: v, background: "#fff" }).promise;
-      t = await ocrText(prep(cv));
+      return { parts: await finish(cv, it, await ocrRun(prep(cv, "max"), "3")), rot: 0 };
     }
-    return { text: t, rot: 0 };
+    return { parts: [{ text: t, conf: 100 }], rot: 0 };
   } finally { doc.destroy(); }
 }
 
 /* ---------- Scan queue: one file at a time. Sorts unknown files and reads the name from I.C / License. ---------- */
 const needScan = it => (!it.cat && !it.scanned) || ((it.cat === "ic" || it.cat === "lic") && !it.nameDone);
-function applyScan(it, text) {
-  it.txt = String(text || "").slice(0, 4000);
+function applyScan(it, r) {
+  const text = joinParts(r.parts);
+  it.txt = text.slice(0, 6000);
   if (!it.cat && !it.manual) { const g = classify(text); if (g) { it.cat = g; it.det = "text"; } }
   it.scanned = true;
-  if (it.cat === "ic" || it.cat === "lic") { it.name = extractName(text, it.cat); it.nameDone = true; }
+  if (it.cat === "ic" || it.cat === "lic") { it.name = bestName(text, it.cat); it.nameDone = true; }
 }
 async function pumpScan() {
   if (scanBusy) return;
@@ -424,7 +470,7 @@ async function pumpScan() {
       try {
         const r = await readText(it);
         if (r.rot) await turnPhoto(it, r.rot);     // straighten a sideways photo so it is upright in the PDF too
-        applyScan(it, r.text);
+        applyScan(it, r);
       } catch (e) {
         it.scanning = false;
         if (e && e.message === "OCR_LOAD") { ocrErr = true; break; }
@@ -625,7 +671,7 @@ $("list").addEventListener("change", e => {
   it.cat = sel.value || null; it.manual = !!it.cat; it.det = "manual"; it.scanned = true;
   if (it.cat === "ic" || it.cat === "lic") {
     it.nameDone = false;
-    if (it.txt) { it.name = extractName(it.txt, it.cat); it.nameDone = true; }
+    if (it.txt) { it.name = bestName(it.txt, it.cat); it.nameDone = true; }
   }
   touch(); renderPending = false; render();
   if (D.items.some(needScan)) pumpScan();
