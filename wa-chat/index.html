@@ -26,8 +26,8 @@
   .brk span{font-size:12px;font-weight:600;background:#f0f0f3;border-radius:980px;padding:4px 10px;color:var(--ink)}
   .side{display:flex;gap:6px;flex:none}
   .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:0 4px;flex:none}
-  .eyebrow{font-size:calc(11px*var(--s,1));font-weight:600;color:var(--sub);margin:0;text-transform:uppercase;letter-spacing:.04em}
-  h1{font-size:calc(18px*var(--s,1));line-height:1.2;letter-spacing:-.015em;font-weight:700;margin:0}
+  .eyebrow{font-size:calc(11px*(1 + (var(--s,1) - 1)*.4));font-weight:600;color:var(--sub);margin:0;text-transform:uppercase;letter-spacing:.04em}
+  h1{font-size:calc(18px*(1 + (var(--s,1) - 1)*.4));line-height:1.2;letter-spacing:-.015em;font-weight:700;margin:0}
   .card{background:#fff;border-radius:16px;padding:calc(12px*var(--s,1));box-shadow:0 1px 2px rgba(0,0,0,.04);flex:none}
   .card.rc{flex:none}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -83,6 +83,15 @@
   .sheetbox{background:#fff;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));width:100%;max-width:640px}
   .sheetp{font-size:14px;line-height:1.4;color:var(--sub);margin:6px 0}.sheetp.err{color:#e30000}.sheetp:empty{display:none}
   .sheetbox .row{margin-top:12px}
+  .sheetbox{max-height:88vh;max-height:88dvh;overflow-y:auto}
+  .resrow{display:flex;align-items:center;gap:8px}
+  .resrow .res{flex:1;min-width:0}
+  .resrow .lnk{flex:none}
+  #scanList li{padding:6px 0}
+  #scanList .who{flex:1;min-width:0}
+  #scanList .who b{display:block;font-size:16px;white-space:nowrap}
+  #scanList .who span{font-size:12px;color:var(--sub)}
+  #scanList .ib{min-height:40px}
   .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(29,29,31,.92);color:#fff;font-size:15px;padding:12px 18px;border-radius:980px;opacity:0;transition:.25s;pointer-events:none}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -105,7 +114,7 @@
           <button type="button" class="ib gr" id="clear" aria-label="Clear">Clear</button>
         </div>
       </div>
-      <div class="res" id="res">Waiting for a number.</div>
+      <div class="resrow"><div class="res" id="res">Waiting for a number.</div><button type="button" class="lnk" id="scanBtn">Scan photos</button></div>
     </div>
     <div class="f">
       <div class="fr"><label>Lead from</label>
@@ -170,6 +179,17 @@
 <script src="wa-config.js"></script>
 <script src="../drive.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<input type="file" id="scanFile" accept="image/*" multiple hidden>
+<div class="sheet" id="scan" hidden>
+  <div class="sheetbox">
+    <h2>Scan photos for numbers</h2>
+    <p class="sheetp" id="scanMsg">Pick screenshots or photos that show phone numbers.</p>
+    <p class="sheetp" id="scanTpl"></p>
+    <ul class="recent" id="scanList"></ul>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn" id="scanMore">Add photos</button><button type="button" class="btn ghost" id="scanClose">Close</button></div>
+    <p class="sheetp">Photos are read on this phone. They are never uploaded. The first scan downloads the reader (about 15 MB), so it needs internet.</p>
+  </div>
+</div>
 <div class="sheet" id="sheet" hidden>
   <div class="sheetbox">
     <h2>Google Drive sync</h2>
@@ -404,6 +424,83 @@
     }
     drawTpl();
   });
+  /* ---- Scan photos: read phone numbers from screenshots or photos on this phone (OCR), then open each number in WhatsApp.
+     The reader is Tesseract.js (free, runs in the browser); the images never leave the phone. ---- */
+  const OCR_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", OCR_SRI = "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";
+  let ocrLoad = null, ocrWorker = null, scanBusy = false, scanN = 0, scanFound = [], scanOpened = {};
+  function loadOcr() {
+    if (window.Tesseract) return Promise.resolve();
+    return ocrLoad || (ocrLoad = new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = OCR_SRC; s.integrity = OCR_SRI; s.crossOrigin = "anonymous";
+      s.onload = res; s.onerror = () => { ocrLoad = null; rej(new Error("OCR_LOAD")); };
+      document.head.appendChild(s);
+    }));
+  }
+  async function prepImage(file) {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const big = Math.max(bmp.width, bmp.height);
+    const k = big > 2200 ? 2200 / big : (big < 900 ? 2 : 1);
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+    if (bmp.close) bmp.close();
+    return c;
+  }
+  /* phone-like runs in the text; Malaysian numbers need no plus, other countries only count with an explicit + */
+  function numbersIn(text) {
+    const out = [], re = /\+?\(?\d[\d\s().\-\u2013\u2014]{6,}\d/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const raw = m[0], n = normalize(raw);
+      if (!n.ok || n.landline) continue;
+      if (!n.my && !/^\s*\+/.test(raw)) continue;
+      if (out.indexOf(n.digits) < 0) out.push(n.digits);
+    }
+    return out;
+  }
+  function scanSay(t) { $("scanMsg").textContent = t; }
+  function drawScan() {
+    const isLead = {}; loadLog().forEach(x => { isLead[x.d] = 1; });
+    $("scanTpl").textContent = tplKey() ? "Opens with the first message: " + tplName() + "." : "Opens a blank chat (pick a lead source and greeting on the main page to add a first message).";
+    $("scanList").innerHTML = scanFound.length ? scanFound.map(c => '<li><div class="who"><b>' + pretty(c.d) + "</b><span>Photo " + c.p + (isLead[c.d] ? " · already in My leads" : " · new") + '</span></div><button type="button" class="ib' + (scanOpened[c.d] ? " gr" : "") + '" data-o="' + c.d + '">' + (scanOpened[c.d] ? "Opened ✓" : "Open") + "</button></li>").join("") : '<li class="none">No numbers yet.</li>';
+  }
+  async function scanFiles(files) {
+    files = Array.prototype.slice.call(files || []);
+    if (!files.length || scanBusy) return;
+    scanBusy = true; $("scan").hidden = false; $("scanMore").disabled = true;
+    try {
+      scanSay("Loading the reader… (first time needs internet)");
+      await loadOcr();
+      if (!ocrWorker) ocrWorker = await Tesseract.createWorker("eng");
+      let added = 0;
+      for (let i = 0; i < files.length; i++) {
+        scanSay("Reading photo " + (i + 1) + " of " + files.length + "…");
+        const p = ++scanN;
+        try {
+          const r = await ocrWorker.recognize(await prepImage(files[i]));
+          numbersIn(r.data.text || "").forEach(d => { if (!scanFound.some(c => c.d === d)) { scanFound.push({ d: d, p: p }); added++; } });
+        } catch (e) { /* one bad photo: carry on with the rest */ }
+        drawScan();
+      }
+      scanSay(added ? added + " new number" + (added > 1 ? "s" : "") + " found. Check each one, then tap Open." : "No new phone numbers found in these photos. Try a sharper or closer screenshot.");
+    } catch (e) {
+      scanSay("Couldn't load the reader. Check the internet and try again.");
+    } finally { scanBusy = false; $("scanMore").disabled = false; drawScan(); }
+  }
+  $("scanBtn").addEventListener("click", () => $("scanFile").click());
+  $("scanMore").addEventListener("click", () => $("scanFile").click());
+  $("scanFile").addEventListener("change", e => { const fl = e.target.files; scanFiles(fl).then(() => { e.target.value = ""; }); });
+  $("scanList").addEventListener("click", e => {
+    const b = e.target.closest("[data-o]"); if (!b) return;
+    scanOpened[b.dataset.o] = 1; go(b.dataset.o); drawScan();
+  });
+  $("scanClose").addEventListener("click", () => {
+    $("scan").hidden = true;
+    if (ocrWorker && !scanBusy) { ocrWorker.terminate(); ocrWorker = null; }
+  });
+  $("scan").addEventListener("click", e => { if (e.target.id === "scan") $("scanClose").click(); });
+
   /* Autofit: pick the biggest text and button size that still fits page 1 on this screen (tall phones get bigger controls, small ones smaller). */
   const p1 = $("p1"), rootStyle = document.documentElement.style;
   let fitRaf = 0, fullH = 0;
