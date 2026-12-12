@@ -7,13 +7,16 @@
 <title>Customer Lead To Whatsapp</title>
 <style>
   :root{--ink:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;--bg:#f5f5f7;--blue:#0071e3;--green:#25d366;--greend:#1fb855;
-    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif}
+    --s:1;--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
   /* Compact: the whole tool fits one screen on a phone (iPhone SE up, Android cover screen). Recent fills the leftover height and scrolls inside itself. */
-  .wrap{max-width:640px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:8px;scroll-snap-align:start}
+  .wrap{max-width:640px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));min-height:100vh;min-height:var(--ph,100dvh);display:flex;flex-direction:column;gap:calc(8px*var(--s,1));scroll-snap-align:start}
+  #p1{height:var(--ph,100dvh);overflow:hidden}
+  #p1 .card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between}
+  #p1 .card>*{flex:none}
   html{scroll-snap-type:y proximity}
-  .more{margin-top:auto;font:inherit;font-size:13px;font-weight:600;color:var(--blue);background:transparent;border:0;padding:6px 8px;min-height:40px;cursor:pointer;text-align:center}
+  .more{margin-top:auto;font:inherit;font-size:calc(13px*var(--s,1));font-weight:600;color:var(--blue);background:transparent;border:0;padding:6px 8px;min-height:calc(40px*var(--s,1));cursor:pointer;text-align:center}
   .h2r{display:flex;align-items:center;justify-content:space-between}
   .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
   .stat{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -23,32 +26,33 @@
   .brk span{font-size:12px;font-weight:600;background:#f0f0f3;border-radius:980px;padding:4px 10px;color:var(--ink)}
   .side{display:flex;gap:6px;flex:none}
   .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:0 4px;flex:none}
-  .eyebrow{font-size:11px;font-weight:600;color:var(--sub);margin:0;text-transform:uppercase;letter-spacing:.04em}
-  h1{font-size:18px;line-height:1.2;letter-spacing:-.015em;font-weight:700;margin:0}
-  .card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);flex:none}
+  .eyebrow{font-size:calc(11px*var(--s,1));font-weight:600;color:var(--sub);margin:0;text-transform:uppercase;letter-spacing:.04em}
+  h1{font-size:calc(18px*var(--s,1));line-height:1.2;letter-spacing:-.015em;font-weight:700;margin:0}
+  .card{background:#fff;border-radius:16px;padding:calc(12px*var(--s,1));box-shadow:0 1px 2px rgba(0,0,0,.04);flex:none}
   .card.rc{flex:none}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  label{display:block;font-size:12px;font-weight:600;color:var(--sub);margin:0}
-  .f{margin-bottom:8px}
-  input,textarea{width:100%;font:inherit;font-size:19px;color:var(--ink);background:#f5f5f7;border:1px solid transparent;border-radius:10px;padding:8px 12px;outline:none;-webkit-appearance:none;appearance:none;min-height:46px}
-  textarea{font-size:15px;min-height:70px;resize:vertical;line-height:1.35}
+  label{display:block;font-size:calc(12px*var(--s,1));font-weight:600;color:var(--sub);margin:0}
+  .f{margin-bottom:calc(8px*var(--s,1))}
+  input,textarea{width:100%;font:inherit;font-size:calc(19px*(1 + (var(--s,1) - 1)*.4));color:var(--ink);background:#f5f5f7;border:1px solid transparent;border-radius:10px;padding:calc(8px*var(--s,1)) calc(12px*var(--s,1));outline:none;-webkit-appearance:none;appearance:none;min-height:calc(46px*var(--s,1))}
+  textarea{font-size:calc(15px*var(--s,1));min-height:calc(70px*var(--s,1));resize:vertical;line-height:1.35}
   input:focus,textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(0,113,227,.12)}
   .in{display:flex;gap:6px}
-  .in input{font-size:19px;letter-spacing:.01em;flex:1;min-width:0}
-  .ib{flex:none;font:inherit;font-size:14px;font-weight:600;border:0;border-radius:10px;background:#e8f1fd;color:var(--blue);min-height:46px;padding:0 12px;cursor:pointer}
+  .in input{font-size:calc(19px*(1 + (var(--s,1) - 1)*.4));letter-spacing:.01em;flex:1;min-width:0}
+  .ib{flex:none;font:inherit;font-size:calc(14px*(1 + (var(--s,1) - 1)*.4));font-weight:600;border:0;border-radius:10px;background:#e8f1fd;color:var(--blue);min-height:calc(46px*var(--s,1));padding:0 calc(12px*(1 + (var(--s,1) - 1)*.4));cursor:pointer}
   .ib.gr{background:#f0f0f3;color:var(--sub)}
   .ib:active{filter:brightness(.93)}
-  .res{margin-top:4px;font-size:13px;line-height:1.3;min-height:17px;color:var(--sub)}
-  .res b{color:var(--ink);font-size:14px;letter-spacing:.01em}
+  .res{margin-top:4px;font-size:calc(13px*var(--s,1));line-height:1.3;min-height:calc(17px*var(--s,1));color:var(--sub)}
+  .res b{color:var(--ink);font-size:calc(14px*var(--s,1));letter-spacing:.01em}
   .res.err{color:#e30000}
-  .btn{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:980px;min-height:46px;width:100%;padding:0 16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--green);color:#fff}
+  .btn{font:inherit;font-size:calc(16px*(1 + (var(--s,1) - 1)*.4));font-weight:600;border:0;border-radius:980px;min-height:calc(46px*var(--s,1));width:100%;padding:0 12px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:var(--green);color:#fff}
   .btn:active{background:var(--greend)}
   .btn:disabled{opacity:.4;cursor:default}
-  .btn svg{width:20px;height:20px}
+  .btn svg{width:calc(20px*(1 + (var(--s,1) - 1)*.4));height:calc(20px*(1 + (var(--s,1) - 1)*.4))}
   .row{display:flex;gap:8px}
-  .row .btn:first-child{flex:1 1 auto}
-  .btn.ghost{background:#e8e8ed;color:var(--ink);font-size:14px;min-height:46px;width:auto;flex:none;padding:0 16px}
-  details{margin:0 0 8px}summary{font-size:13px;color:var(--blue);cursor:pointer;list-style:none;padding:2px 0}summary::-webkit-details-marker{display:none}
+  .row .btn:first-child{flex:1 1 auto;min-width:0}
+  .row{min-width:0}
+  .btn.ghost{background:#e8e8ed;color:var(--ink);font-size:calc(14px*(1 + (var(--s,1) - 1)*.4));min-height:calc(46px*var(--s,1));width:auto;flex:none;padding:0 12px}
+  details{margin:0 0 8px}summary{font-size:calc(13px*var(--s,1));color:var(--blue);cursor:pointer;list-style:none;padding:calc(2px*var(--s,1)) 0}summary::-webkit-details-marker{display:none}
   details[open] summary{margin-bottom:6px}
   details .f{margin-bottom:0}
   h2{font-size:17px;letter-spacing:-.01em;margin:0}
@@ -59,18 +63,18 @@
   .recent .go b{font-size:16px}.recent .go span{font-size:12px;color:var(--sub)}
   .recent .go{min-height:46px;flex-wrap:wrap;row-gap:0}.recent .go b{white-space:nowrap}
   .recent .x{font:inherit;font-size:20px;border:0;background:transparent;color:var(--sub);width:40px;min-height:40px;cursor:pointer}
-  .fr{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
-  .fr>label{flex:none;width:64px;padding-top:9px}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;margin:0}
-  .chip{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:980px;background:#f0f0f3;color:var(--ink);min-height:34px;padding:0 12px;cursor:pointer}
+  .fr{display:flex;align-items:flex-start;gap:calc(8px*var(--s,1));margin-bottom:calc(6px*var(--s,1))}
+  .fr>label{flex:none;width:calc(62px*(1 + (var(--s,1) - 1)*.4));padding-top:calc(9px*var(--s,1))}
+  .chips{display:flex;flex-wrap:wrap;gap:calc(6px*var(--s,1));flex:1;margin:0}
+  .chip{font:inherit;font-size:calc(14px*var(--s,1));font-weight:600;border:0;border-radius:980px;background:#f0f0f3;color:var(--ink);min-height:calc(34px*var(--s,1));padding:0 calc(12px*(1 + (var(--s,1) - 1)*.4));cursor:pointer}
   .chip.on{background:var(--blue);color:#fff}
   .chip:active{filter:brightness(.93)}
   .tplbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
-  .tplnote{font-size:12px;line-height:1.3;color:var(--sub)}
+  .tplnote{font-size:calc(12px*var(--s,1));line-height:1.3;color:var(--sub)}
   .lnk{font:inherit;font-size:13px;font-weight:600;border:0;background:transparent;color:var(--blue);cursor:pointer;padding:4px 0;white-space:nowrap}
   .lnk[hidden]{display:none}
   .none{font-size:13px;color:var(--sub);padding:6px 4px}
-  .drv{margin-left:auto;position:relative;width:34px;height:34px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .drv{margin-left:auto;position:relative;width:calc(34px*var(--s,1));height:calc(34px*var(--s,1));border:0;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .drv svg{width:17px;height:15px}
   .drv i{position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;border:2px solid #f5f5f7;background:#8e8e93}
   .drv.ok i{background:#34c759}.drv.busy i{background:#ff9f0a}.drv.err i{background:#e30000}
@@ -84,7 +88,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="p1">
   <div class="hd">
     <p class="eyebrow">SA Hub</p>
     <h1>Customer Lead To Whatsapp.</h1>
@@ -225,6 +229,7 @@
       if (num.value.trim() && cur.digits) res.className = "res err";
     }
     openB.disabled = copyB.disabled = !cur.ok;
+    refit();
   }
   function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1600); }
 
@@ -359,6 +364,7 @@
     $("msgSum").textContent = msg.value.trim()
       ? "First message: " + (k ? tplName() : "custom") + " (tap to edit)"
       : "Add a first message (optional)";
+    refit();
   }
   function persistSel() { localStorage.setItem(SKEY, JSON.stringify(sel)); }
   function loadTpl() {
@@ -398,6 +404,23 @@
     }
     drawTpl();
   });
+  /* Autofit: pick the biggest text and button size that still fits page 1 on this screen (tall phones get bigger controls, small ones smaller). */
+  const p1 = $("p1"), rootStyle = document.documentElement.style;
+  let fitRaf = 0, fullH = 0;
+  function fit() {
+    if (window.innerHeight < fullH * 0.8) return; /* on-screen keyboard is open: leave the layout alone */
+    fullH = Math.max(fullH, window.innerHeight);
+    rootStyle.setProperty("--ph", window.innerHeight + "px");
+    let s = 1.4;
+    for (; s >= 0.8; s -= 0.05) {
+      rootStyle.setProperty("--s", s.toFixed(2));
+      if (p1.scrollHeight <= p1.clientHeight + 1 && document.documentElement.scrollWidth <= window.innerWidth + 1) break;
+    }
+  }
+  function refit() { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fit); }
+  window.addEventListener("resize", refit);
+  window.addEventListener("orientationchange", () => { fullH = 0; refit(); });
+  $("msgBox").addEventListener("toggle", refit);
   /* ---- Google Drive sync: file "Data Lead To Whatsapp" in the Drive folder "SA Hub Data" (same folder as SA Hub).
      Merges by union: every opened chat (log), removed customers (tombstones) and edited templates (newest edit wins). ---- */
   const GKEY = "wachat.v1.gone", TTKEY = "wachat.v1.tplt", EKEY = "wachat.v1.email", embedded = window.top !== window;
@@ -501,7 +524,9 @@
   msg.value = tplKey() ? tplText(tplKey()) : (localStorage.getItem(MKEY) || "");
   drawTpl();
   if (msg.value.trim()) $("msgBox").open = true;
-  drawRecent(); refresh();
+  drawRecent(); refresh(); refit();
+  setTimeout(refit, 400);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
   setTimeout(() => num.focus(), 150);
   window.__wachat = { normalize: normalize, pretty: pretty };
 })();
