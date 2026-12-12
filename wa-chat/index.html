@@ -77,6 +77,9 @@
       <div class="chips" id="srcChips">
         <button type="button" class="chip" data-src="sa">Sales Admin</button>
         <button type="button" class="chip" data-src="tt">TikTok</button>
+        <button type="button" class="chip" data-src="fb">FB</button>
+        <button type="button" class="chip" data-src="ig">IG</button>
+        <button type="button" class="chip" data-src="th">Threads</button>
       </div>
       <label>Greeting</label>
       <div class="chips" id="grChips">
@@ -209,10 +212,10 @@
     if (g) { const it = r[+g.dataset.i]; if (it) { num.value = pretty(it.d); refresh(); go(it.d); } }
     if (x) { r.splice(+x.dataset.x, 1); localStorage.setItem(KEY, JSON.stringify(r)); drawRecent(); }
   });
-  /* First-message templates: lead source (Sales Admin / TikTok) x greeting (Muslim / non-Muslim).
+  /* First-message templates: lead source (Sales Admin / TikTok / Facebook / Instagram / Threads) x greeting (Muslim / non-Muslim).
      Every template is editable. Edits are saved per template on this device; "Reset to default" restores the original. */
   const TKEY = "wachat.v1.tpl", SKEY = "wachat.v1.sel";
-  const SRC = { sa: "Sales Admin", tt: "TikTok" }, GR = { m: "Muslim", n: "Non-Muslim" }, LG = { ms: "Malay", en: "English" };
+  const SRC = { sa: "Sales Admin", tt: "TikTok", fb: "FB", ig: "IG", th: "Threads" }, GR = { m: "Muslim", n: "Non-Muslim" }, LG = { ms: "Malay", en: "English" };
   /* key = source - greeting - language */
   const DEFAULTS = {
     "sa-m-ms": "Hi, Assalamualaikum, saya dpt leads dari sales admin, berkenaan dgn kereta toyota ☺️ , cik berminat model toyota yg mana ya? ☺️",
@@ -224,6 +227,14 @@
     "tt-m-en": "Assalamualaikum, thank you for your interest after watching my TikTok video. This is Wan Jasni, Toyota Sales Advisor. Which Toyota model are you interested in? I can share the price and an estimated monthly instalment right here on WhatsApp.",
     "tt-n-en": "Hi, thank you for your interest after watching my TikTok video. This is Wan Jasni, Toyota Sales Advisor. Which Toyota model are you interested in? I can share the price and an estimated monthly instalment right here on WhatsApp."
   };
+  /* Facebook / Instagram / Threads leads: same short style as the TikTok text */
+  ["fb", "ig", "th"].forEach(s => {
+    const nm = SRC[s], lc = nm.toLowerCase();
+    DEFAULTS[s + "-m-ms"] = "Hi, Assalamualaikum, saya dpt leads dari " + lc + ", berkenaan dgn kereta toyota ☺️ , awak berminat dengan model toyota yg mana ya? ☺️";
+    DEFAULTS[s + "-n-ms"] = "Hi, saya dpt leads dari " + lc + ", berkenaan dgn kereta toyota ☺️ , awak berminat dengan model toyota yg mana ya? ☺️";
+    DEFAULTS[s + "-m-en"] = "Hi, Assalamualaikum, I got your lead from " + nm + " about Toyota cars ☺️ , which Toyota model are you interested in? ☺️";
+    DEFAULTS[s + "-n-en"] = "Hi, I got your lead from " + nm + " about Toyota cars ☺️ , which Toyota model are you interested in? ☺️";
+  });
   const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" ? v : d; } catch (e) { return d; } };
   let sel = jget(SKEY, {}), over = jget(TKEY, {});
   if (!SRC[sel.src]) sel.src = null;
