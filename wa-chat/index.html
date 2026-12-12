@@ -92,6 +92,9 @@
   #scanList .who b{display:block;font-size:16px;white-space:nowrap}
   #scanList .who span{font-size:12px;color:var(--sub)}
   #scanList .ib{min-height:40px}
+  input.ck{width:24px;height:24px;min-height:0;padding:0;flex:none;margin:0 10px 0 2px;-webkit-appearance:auto;appearance:auto;accent-color:var(--blue)}
+  #scanList li{display:flex;align-items:center}
+  #scan .tplbar{margin:2px 0 4px}
   .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(29,29,31,.92);color:#fff;font-size:15px;padding:12px 18px;border-radius:980px;opacity:0;transition:.25s;pointer-events:none}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -114,7 +117,7 @@
           <button type="button" class="ib gr" id="clear" aria-label="Clear">Clear</button>
         </div>
       </div>
-      <div class="resrow"><div class="res" id="res">Waiting for a number.</div><button type="button" class="lnk" id="scanBtn">Scan photos</button></div>
+      <div class="resrow"><div class="res" id="res">Waiting for a number.</div><button type="button" class="lnk" id="scanBtn">Upload photos</button></div>
     </div>
     <div class="f">
       <div class="fr"><label>Lead from</label>
@@ -182,12 +185,14 @@
 <input type="file" id="scanFile" accept="image/*" multiple hidden>
 <div class="sheet" id="scan" hidden>
   <div class="sheetbox">
-    <h2>Scan photos for numbers</h2>
-    <p class="sheetp" id="scanMsg">Pick screenshots or photos that show phone numbers.</p>
+    <h2>Upload photos from gallery</h2>
+    <p class="sheetp" id="scanMsg">Pick several photos from your gallery that show phone numbers.</p>
     <p class="sheetp" id="scanTpl"></p>
+    <div class="tplbar"><span class="tplnote" id="scanCount"></span><span><button type="button" class="lnk" id="scanAll">Select all</button> <button type="button" class="lnk" id="scanNone">None</button></span></div>
     <ul class="recent" id="scanList"></ul>
-    <div class="row" style="margin-top:10px"><button type="button" class="btn" id="scanMore">Add photos</button><button type="button" class="btn ghost" id="scanClose">Close</button></div>
-    <p class="sheetp">Photos are read on this phone. They are never uploaded. The first scan downloads the reader (about 15 MB), so it needs internet.</p>
+    <button type="button" class="btn" id="scanNext" style="margin-top:10px" disabled>Open next</button>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn ghost" id="scanMore" style="flex:1">Add more photos</button><button type="button" class="btn ghost" id="scanClose" style="flex:1">Close</button></div>
+    <p class="sheetp">WhatsApp opens one chat at a time and you tap Send in each. Tick the customers, tap Open next, send, come back here and tap Open next again. Photos are read on this phone and never uploaded. The first time it downloads the reader (about 15 MB), so it needs internet.</p>
   </div>
 </div>
 <div class="sheet" id="sheet" hidden>
@@ -427,7 +432,7 @@
   /* ---- Scan photos: read phone numbers from screenshots or photos on this phone (OCR), then open each number in WhatsApp.
      The reader is Tesseract.js (free, runs in the browser); the images never leave the phone. ---- */
   const OCR_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", OCR_SRI = "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";
-  let ocrLoad = null, ocrWorker = null, scanBusy = false, scanN = 0, scanFound = [], scanOpened = {};
+  let ocrLoad = null, ocrWorker = null, scanBusy = false, scanN = 0, scanFound = [], scanOpened = {}, scanSel = {};
   function loadOcr() {
     if (window.Tesseract) return Promise.resolve();
     return ocrLoad || (ocrLoad = new Promise((res, rej) => {
@@ -460,10 +465,15 @@
     return out;
   }
   function scanSay(t) { $("scanMsg").textContent = t; }
+  function scanPending() { return scanFound.filter(c => scanSel[c.d] && !scanOpened[c.d]); }
   function drawScan() {
     const isLead = {}; loadLog().forEach(x => { isLead[x.d] = 1; });
     $("scanTpl").textContent = tplKey() ? "Opens with the first message: " + tplName() + "." : "Opens a blank chat (pick a lead source and greeting on the main page to add a first message).";
-    $("scanList").innerHTML = scanFound.length ? scanFound.map(c => '<li><div class="who"><b>' + pretty(c.d) + "</b><span>Photo " + c.p + (isLead[c.d] ? " · already in My leads" : " · new") + '</span></div><button type="button" class="ib' + (scanOpened[c.d] ? " gr" : "") + '" data-o="' + c.d + '">' + (scanOpened[c.d] ? "Opened ✓" : "Open") + "</button></li>").join("") : '<li class="none">No numbers yet.</li>';
+    $("scanList").innerHTML = scanFound.length ? scanFound.map(c => '<li><input type="checkbox" class="ck" data-c="' + c.d + '"' + (scanSel[c.d] ? " checked" : "") + '><div class="who"><b>' + pretty(c.d) + "</b><span>Photo " + c.p + (isLead[c.d] ? " · already in My leads" : " · new") + '</span></div><button type="button" class="ib' + (scanOpened[c.d] ? " gr" : "") + '" data-o="' + c.d + '">' + (scanOpened[c.d] ? "Opened ✓" : "Open") + "</button></li>").join("") : '<li class="none">No numbers yet.</li>';
+    const pend = scanPending(), done = scanFound.filter(c => scanOpened[c.d]).length;
+    $("scanCount").textContent = scanFound.length ? scanFound.length + " found · " + done + " opened" : "";
+    $("scanNext").disabled = !pend.length || scanBusy;
+    $("scanNext").textContent = pend.length ? "Open next: " + pretty(pend[0].d) + " (" + pend.length + " left)" : (scanFound.length ? "All selected chats opened ✓" : "Open next");
   }
   async function scanFiles(files) {
     files = Array.prototype.slice.call(files || []);
@@ -479,11 +489,11 @@
         const p = ++scanN;
         try {
           const r = await ocrWorker.recognize(await prepImage(files[i]));
-          numbersIn(r.data.text || "").forEach(d => { if (!scanFound.some(c => c.d === d)) { scanFound.push({ d: d, p: p }); added++; } });
+          numbersIn(r.data.text || "").forEach(d => { if (!scanFound.some(c => c.d === d)) { scanFound.push({ d: d, p: p }); scanSel[d] = true; added++; } });
         } catch (e) { /* one bad photo: carry on with the rest */ }
         drawScan();
       }
-      scanSay(added ? added + " new number" + (added > 1 ? "s" : "") + " found. Check each one, then tap Open." : "No new phone numbers found in these photos. Try a sharper or closer screenshot.");
+      scanSay(added ? added + " new number" + (added > 1 ? "s" : "") + " found. Tick the customers, then tap Open next." : "No new phone numbers found in these photos. Try a sharper or closer screenshot.");
     } catch (e) {
       scanSay("Couldn't load the reader. Check the internet and try again.");
     } finally { scanBusy = false; $("scanMore").disabled = false; drawScan(); }
@@ -491,6 +501,10 @@
   $("scanBtn").addEventListener("click", () => $("scanFile").click());
   $("scanMore").addEventListener("click", () => $("scanFile").click());
   $("scanFile").addEventListener("change", e => { const fl = e.target.files; scanFiles(fl).then(() => { e.target.value = ""; }); });
+  $("scanNext").addEventListener("click", () => { const p = scanPending()[0]; if (!p) return; scanOpened[p.d] = 1; go(p.d); drawScan(); });
+  $("scanAll").addEventListener("click", () => { scanFound.forEach(c => { scanSel[c.d] = true; }); drawScan(); });
+  $("scanNone").addEventListener("click", () => { scanFound.forEach(c => { scanSel[c.d] = false; }); drawScan(); });
+  $("scanList").addEventListener("change", e => { const k = e.target.closest("[data-c]"); if (k) { scanSel[k.dataset.c] = k.checked; drawScan(); } });
   $("scanList").addEventListener("click", e => {
     const b = e.target.closest("[data-o]"); if (!b) return;
     scanOpened[b.dataset.o] = 1; go(b.dataset.o); drawScan();
