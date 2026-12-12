@@ -43,6 +43,14 @@
   .recent .go{flex:1;text-align:left;font:inherit;border:0;background:transparent;padding:10px 4px;cursor:pointer;color:var(--ink);min-height:46px}
   .recent .go b{display:block;font-size:17px}.recent .go span{font-size:13px;color:var(--sub)}
   .recent .x{font:inherit;font-size:20px;border:0;background:transparent;color:var(--sub);width:40px;min-height:44px;cursor:pointer}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:980px;background:#f0f0f3;color:var(--ink);min-height:42px;padding:0 16px;cursor:pointer}
+  .chip.on{background:var(--blue);color:#fff}
+  .chip:active{filter:brightness(.93)}
+  .tplbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 0}
+  .tplnote{font-size:13px;line-height:1.35;color:var(--sub)}
+  .lnk{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--blue);cursor:pointer;padding:8px 0;white-space:nowrap}
+  .lnk[hidden]{display:none}
   .none{font-size:15px;color:var(--sub);padding:8px 0}
   .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(29,29,31,.92);color:#fff;font-size:15px;padding:12px 18px;border-radius:980px;opacity:0;transition:.25s;pointer-events:none}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -66,9 +74,24 @@
       </div>
       <div class="res" id="res">Waiting for a number.</div>
     </div>
+    <div class="f">
+      <label>Lead from</label>
+      <div class="chips" id="srcChips">
+        <button type="button" class="chip" data-src="sa">Sales Admin</button>
+        <button type="button" class="chip" data-src="tt">TikTok</button>
+      </div>
+      <label>Greeting</label>
+      <div class="chips" id="grChips" style="margin-bottom:0">
+        <button type="button" class="chip" data-gr="m">Muslim</button>
+        <button type="button" class="chip" data-gr="n">Non-Muslim</button>
+      </div>
+    </div>
     <details id="msgBox">
       <summary id="msgSum">Add a first message (optional)</summary>
-      <div class="f"><textarea id="msg" placeholder="Pre-filled text in the chat. Leave empty for a blank chat."></textarea></div>
+      <div class="f">
+        <textarea id="msg" placeholder="Pre-filled text in the chat. Pick a lead source and greeting above, or type your own. Leave empty for a blank chat."></textarea>
+        <div class="tplbar"><span class="tplnote" id="tplNote">Anything you type is saved on this device.</span><button type="button" class="lnk" id="tplReset" hidden>Reset to default</button></div>
+      </div>
     </details>
     <button class="btn" id="open" disabled>
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2zm-3 5.2c.2 0 .4 0 .6.4l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.3 0 .6.5.9 1.7 2.2 3 2.8.3.1.4.1.6-.1l.7-.9c.2-.2.4-.2.6-.1l1.9.9c.2.1.4.2.4.4 0 .5-.3 1.3-.9 1.7-.6.4-1.4.5-2.3.3-2.3-.6-4.2-2-5.6-4.1-.8-1.2-1.2-2.4-.9-3.5.2-.7.8-1.3 1.2-1.5.2-.1.3-.1.4-.1z"/></svg>
@@ -183,10 +206,70 @@
     if (g) { const it = r[+g.dataset.i]; if (it) { num.value = pretty(it.d); refresh(); go(it.d); } }
     if (x) { r.splice(+x.dataset.x, 1); localStorage.setItem(KEY, JSON.stringify(r)); drawRecent(); }
   });
-  msg.value = localStorage.getItem(MKEY) || "";
-  const sum = () => { $("msgSum").textContent = msg.value.trim() ? "First message: on (tap to edit)" : "Add a first message (optional)"; };
-  msg.addEventListener("input", () => { localStorage.setItem(MKEY, msg.value); sum(); });
-  sum();
+  /* First-message templates: lead source (Sales Admin / TikTok) x greeting (Muslim / non-Muslim).
+     Every template is editable. Edits are saved per template on this device; "Reset to default" restores the original. */
+  const TKEY = "wachat.v1.tpl", SKEY = "wachat.v1.sel";
+  const SRC = { sa: "Sales Admin", tt: "TikTok" }, GR = { m: "Muslim", n: "Non-Muslim" };
+  const DEFAULTS = {
+    "sa-m": "Assalamualaikum, saya Wan Jasni, Sales Advisor Toyota. Sales Admin kami ada maklumkan yang awak berminat dengan kereta Toyota. Boleh saya tahu model dan varian mana yang awak berkenan? Nanti saya sediakan harga dan anggaran ansuran untuk awak.",
+    "sa-n": "Hi, selamat sejahtera. Saya Wan Jasni, Sales Advisor Toyota. Sales Admin kami ada maklumkan yang awak berminat dengan kereta Toyota. Boleh saya tahu model dan varian mana yang awak berkenan? Nanti saya sediakan harga dan anggaran ansuran untuk awak.",
+    "tt-m": "Assalamualaikum, terima kasih sebab berminat selepas tengok video TikTok saya. Saya Wan Jasni, Sales Advisor Toyota. Boleh saya tahu model Toyota mana yang awak minat? Saya boleh bagi harga dan anggaran ansuran terus dalam WhatsApp ni.",
+    "tt-n": "Hi, terima kasih sebab berminat selepas tengok video TikTok saya. Saya Wan Jasni, Sales Advisor Toyota. Boleh saya tahu model Toyota mana yang awak minat? Saya boleh bagi harga dan anggaran ansuran terus dalam WhatsApp ni."
+  };
+  const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" ? v : d; } catch (e) { return d; } };
+  let sel = jget(SKEY, {}), over = jget(TKEY, {});
+  if (!SRC[sel.src]) sel.src = null;
+  if (!GR[sel.gr]) sel.gr = null;
+  const tplKey = () => (sel.src && sel.gr) ? sel.src + "-" + sel.gr : null;
+  const tplText = k => (typeof over[k] === "string" && over[k].trim()) ? over[k] : DEFAULTS[k];
+
+  function drawTpl() {
+    document.querySelectorAll("[data-src]").forEach(b => b.classList.toggle("on", b.dataset.src === sel.src));
+    document.querySelectorAll("[data-gr]").forEach(b => b.classList.toggle("on", b.dataset.gr === sel.gr));
+    const k = tplKey(), edited = !!k && msg.value !== DEFAULTS[k];
+    $("tplReset").hidden = !edited;
+    $("tplNote").textContent = k
+      ? (SRC[sel.src] + " · " + GR[sel.gr] + (edited ? " (edited, saved on this device)" : " (default text, you can edit it)"))
+      : (sel.src || sel.gr ? "Pick both a lead source and a greeting to load the message." : "Anything you type is saved on this device.");
+    $("msgSum").textContent = msg.value.trim()
+      ? "First message: " + (k ? SRC[sel.src] + " · " + GR[sel.gr] : "custom") + " (tap to edit)"
+      : "Add a first message (optional)";
+  }
+  function persistSel() { localStorage.setItem(SKEY, JSON.stringify(sel)); }
+  function loadTpl() {
+    const k = tplKey();
+    if (!k) return;
+    msg.value = tplText(k);
+    localStorage.setItem(MKEY, msg.value);
+    $("msgBox").open = true;
+  }
+  $("srcChips").addEventListener("click", e => {
+    const b = e.target.closest("[data-src]"); if (!b) return;
+    sel.src = sel.src === b.dataset.src ? null : b.dataset.src;
+    persistSel(); loadTpl(); drawTpl();
+  });
+  $("grChips").addEventListener("click", e => {
+    const b = e.target.closest("[data-gr]"); if (!b) return;
+    sel.gr = sel.gr === b.dataset.gr ? null : b.dataset.gr;
+    persistSel(); loadTpl(); drawTpl();
+  });
+  $("tplReset").addEventListener("click", () => {
+    const k = tplKey(); if (!k) return;
+    delete over[k]; localStorage.setItem(TKEY, JSON.stringify(over));
+    msg.value = DEFAULTS[k]; localStorage.setItem(MKEY, msg.value);
+    drawTpl(); toast("Default text restored");
+  });
+  msg.addEventListener("input", () => {
+    localStorage.setItem(MKEY, msg.value);
+    const k = tplKey();
+    if (k) {
+      if (msg.value === DEFAULTS[k]) delete over[k]; else over[k] = msg.value;
+      localStorage.setItem(TKEY, JSON.stringify(over));
+    }
+    drawTpl();
+  });
+  msg.value = tplKey() ? tplText(tplKey()) : (localStorage.getItem(MKEY) || "");
+  drawTpl();
   if (msg.value.trim()) $("msgBox").open = true;
   drawRecent(); refresh();
   setTimeout(() => num.focus(), 150);
