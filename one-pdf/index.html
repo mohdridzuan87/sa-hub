@@ -70,6 +70,10 @@
   .ops button.rm{color:var(--red)}
   .ops svg{width:18px;height:18px}
   .empty{font-size:15px;color:var(--sub);text-align:center;padding:36px 10px;line-height:1.5}
+  .lh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 4px 0;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--sub)}
+  .clr{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:980px;background:#fdeceb;color:#a1140d;min-height:36px;padding:0 16px;cursor:pointer;text-transform:none;letter-spacing:0}
+  .note.ok{background:#e7f7ec;color:#0f7a37;align-items:center}
+  .note.ok button{background:#0f7a37;color:#fff;border-radius:980px;min-height:36px;padding:0 16px;font-size:14px}
   .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(245,245,247,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:.5px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
   .bar-in{max-width:820px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
   .sum{grid-column:1/-1;font-size:13px;color:var(--sub);line-height:1.35;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -212,6 +216,7 @@ let D = newDraft();            // the draft on screen
 let saveT = 0, saveFail = false, lastSaved = 0, saving = false;
 let scanBusy = false, ocrErr = false, adding = 0, building = false;
 let issues = [], renderPending = false, built = null, prebuildT = 0;
+const gone = new Set();         // ids of drafts the user cleared or deleted: a scan still running on one must not save it again
 
 /* ---------- Sorting ---------- */
 const sorted = d => d.items.map((it, i) => [it, i]).sort((a, b) => catIdx(a[0].cat) - catIdx(b[0].cat) || a[1] - b[1]).map(x => x[0]);
@@ -366,6 +371,7 @@ function prep(cv, mode) {
   let lo = 0, hi = 255, a = 0;
   for (; lo < 255; lo++) { a += hist[lo]; if (a >= n * 0.01) break; }
   for (a = 0; hi > 0; hi--) { a += hist[hi]; if (a >= n * 0.01) break; }
+  if (hi - lo < 60) lo = Math.max(0, hi - 60);   // a page that is nearly all background: the darkest 1% is already background, so keep a real range (else the page turns black)
   const k = 255 / Math.max(40, hi - lo);
   for (let i = 0; i < d.length; i += 4) { const g = (d[i] - lo) * k, v = g < 0 ? 0 : g > 255 ? 255 : g; d[i] = d[i + 1] = d[i + 2] = v; }
   x.putImageData(im, 0, 0);
@@ -488,7 +494,7 @@ async function pumpScan() {
         it.scanned = true; it.nameDone = true;     // this file can't be read: leave it for the user to sort
       }
       it.scanning = false;
-      if (owner === D) touch(); else { owner.updated = Date.now(); DB.put(snap(owner)).catch(() => {}); }
+      if (owner === D) touch(); else if (!gone.has(owner.id)) { owner.updated = Date.now(); DB.put(snap(owner)).catch(() => {}); }
       render();
     }
   } finally { scanBusy = false; render(); }
@@ -496,8 +502,9 @@ async function pumpScan() {
 
 /* ---------- Autosave: every change is kept as a draft on this device after half a second ---------- */
 function touch() {
+  const wasDone = D.done;
   D.updated = Date.now(); D.done = null; D.doneAt = 0;
-  saving = true; renderBar();
+  saving = true; renderBar(); if (wasDone) renderStatus();
   clearTimeout(saveT); saveT = setTimeout(flush, 500);
   clearTimeout(prebuildT); prebuildT = setTimeout(() => { if (!scanBusy && D.items.length) getPdf().catch(() => {}); }, 1500);
 }
@@ -510,7 +517,7 @@ async function flush() {
   saving = false; renderBar(); countDrafts();
 }
 async function countDrafts() { try { $("draftsN").textContent = await DB.count(); } catch (e) { $("draftsN").textContent = "0"; } }
-function markDone(kind) { D.done = kind; D.doneAt = Date.now(); flush(); }
+function markDone(kind) { D.done = kind; D.doneAt = Date.now(); flush(); render(); }   // render: shows the "Clear files" note
 addEventListener("pagehide", () => { if (saveT) flush(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && saveT) flush(); });
 
@@ -553,7 +560,7 @@ async function ingest(files, forceCat) {
   }
   adding--;
   if (d === D) { touch(); render(); pumpScan(); }
-  else { d.updated = Date.now(); DB.put(snap(d)).catch(() => {}); render(); }
+  else { if (!gone.has(d.id)) { d.updated = Date.now(); DB.put(snap(d)).catch(() => {}); } render(); }
 }
 let pickCat = null;
 $("addBtn").addEventListener("click", () => { pickCat = null; $("filePhoto").click(); });   // phone: opens the photo gallery
@@ -611,7 +618,8 @@ function renderChips() {
 function renderList() {
   const s = sorted(D);
   if (!s.length) { $("list").innerHTML = `<p class="empty">Nothing added yet.<br>Add the I.C, License, payslips, bank statements and so on. They are sorted for you.</p>`; return; }
-  $("list").innerHTML = [...CATS.map(c => c.id), null].map(id => {
+  const head = `<div class="lh"><span>Files in this PDF</span><button type="button" class="clr" data-clearall>Clear all</button></div>`;
+  $("list").innerHTML = head + [...CATS.map(c => c.id), null].map(id => {
     const g = s.filter(i => (i.cat || null) === id);
     if (!g.length) return "";
     return `<div class="grp${id ? "" : " un"}"><h3>${id ? catName(id) : "Unsorted. Choose a type"}<span>${g.length}</span></h3>${g.map((it, i) => rowHtml(it, i, g.length)).join("")}</div>`;
@@ -622,6 +630,7 @@ function renderStatus() {
   if (adding) h.push(`<div class="note"><i class="spin"></i><span>Adding files…</span></div>`);
   if (scanBusy && !ocrErr && left) h.push(`<div class="note"><i class="spin"></i><span>Reading documents to sort them and find the name… ${left} left. You can keep adding files.</span></div>`);
   if (ocrErr) h.push(`<div class="note warn"><span>The reader could not load (it needs internet the first time). Choose a type for each unsorted file, and type the name above.</span><button type="button" data-retry>Try again</button></div>`);
+  if (D.done && D.items.length) h.push(`<div class="note ok"><span>${D.done === "shared" ? "Shared" : "Saved"} as <b>${esc(outName())}</b>. Finished with this customer?</span><button type="button" data-clearall>Clear files</button></div>`);
   if (issues.length) h.push(`<div class="note err"><span>Not added:<br>${issues.map(esc).join("<br>")}</span><button type="button" data-clear>OK</button></div>`);
   $("status").innerHTML = h.join("");
 }
@@ -651,7 +660,23 @@ document.addEventListener("focusout", e => { if (renderPending && e.target.tagNa
 
 /* ---------- List actions ---------- */
 function findIdx(id) { return D.items.findIndex(i => i.id === id); }
+/* Clear all: empty the screen for the next customer. The draft is deleted from this device too. If nothing has been
+   saved or shared since the last change, ask first, because the files would be lost. */
+async function clearAll() {
+  const old = D, n = old.items.length;
+  if (!n) return;
+  if (adding) { toast("Wait until the files have been added."); return; }
+  if (!old.done && !confirm(`Clear all ${n} file${n === 1 ? "" : "s"}? This PDF has not been saved or shared yet, and the files are removed from this device.`)) return;
+  clearTimeout(saveT); saveT = 0; clearTimeout(prebuildT);
+  gone.add(old.id);
+  try { await DB.del(old.id); } catch (e) { /* the screen is cleared either way */ }
+  switchTo(newDraft());
+  $("nm").value = ""; countDrafts();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  toast("Cleared. Ready for the next customer.");
+}
 $("list").addEventListener("click", e => {
+  if (e.target.closest("[data-clearall]")) { clearAll(); return; }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const i = findIdx(b.dataset.id); if (i < 0) return;
   const it = D.items[i];
@@ -688,6 +713,7 @@ $("list").addEventListener("change", e => {
   if (D.items.some(needScan)) pumpScan();
 });
 $("status").addEventListener("click", e => {
+  if (e.target.closest("[data-clearall]")) { clearAll(); return; }
   if (e.target.closest("[data-clear]")) { issues = []; render(); }
   if (e.target.closest("[data-retry]")) pumpScan();
 });
@@ -779,7 +805,8 @@ $("sheetList").addEventListener("click", async e => {
     try { const d = (await DB.all()).find(x => x.id === id); if (d) switchTo(d); } catch (err) { toast("Could not open that draft."); }
   } else if (e.target.closest("[data-del]")) {
     if (!confirm("Delete this draft? The files in it are removed from this device.")) return;
-    try { await DB.del(id); } catch (err) { toast("Could not delete the draft."); return; }
+    gone.add(id);
+    try { await DB.del(id); } catch (err) { gone.delete(id); toast("Could not delete the draft."); return; }
     if (id === D.id) switchTo(newDraft()); else { countDrafts(); openSheet(); return; }
     countDrafts(); openSheet();
   }
