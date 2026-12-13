@@ -561,3 +561,16 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   .tl-fit[data-fit="3"] .td-lb{margin-top:0}
   .tl-fit[data-fit="3"] .td-st .chev{top:50%;transform:translateY(-50%)}
 }
+
+/* Tab bar pil kaca: tab aktif kembang tunjuk label, penunjuk putih meluncur dengan regangan (rujukan: video Navigation Tabs 1, 13 Dis 2026) */
+.gn-ind{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:999px;transform-origin:50% 50%;will-change:transform,width}
+.tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(calc(100% - 24px),440px);bottom:calc(var(--sab) + 12px);justify-content:stretch;align-items:center;gap:0;padding:6px;border-radius:999px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.7);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 10px 30px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.05),inset 0 1px 0 rgba(255,255,255,.9)}
+.tabbar .gn-ind{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.13),0 0 0 .5px rgba(0,0,0,.04),inset 0 1px 0 #fff}
+.tabbar .tab{position:relative;z-index:1;flex:1 1 0;min-width:0;height:46px;padding:0;gap:0;flex-direction:row;justify-content:center;align-items:center;border-radius:999px;font-size:13px;font-weight:600;color:#6b6b72;background:none;box-shadow:none;overflow:hidden;white-space:nowrap;transition:flex-grow .55s cubic-bezier(.34,1.25,.64,1),color .25s}
+.tabbar .tab svg.i{flex:none;width:24px;height:24px;fill:currentColor;fill-opacity:0;transition:fill-opacity .3s}
+.tabbar .tab span{max-width:0;margin-left:0;opacity:0;overflow:hidden;transition:max-width .55s cubic-bezier(.34,1.25,.64,1),margin .55s cubic-bezier(.34,1.25,.64,1),opacity .2s}
+.tabbar .tab.on{flex-grow:2.3;color:var(--text);background:none;box-shadow:none}
+.tabbar .tab.on svg.i{color:var(--blue);fill:currentColor;fill-opacity:.18}
+.tabbar .tab.on span{max-width:90px;margin-left:6px;opacity:1;transition:max-width .55s cubic-bezier(.34,1.25,.64,1),margin .55s cubic-bezier(.34,1.25,.64,1),opacity .3s .12s}
+@media (min-width:560px){.tabbar .tab.on svg.i{color:var(--red)}}
+@media (prefers-reduced-motion:reduce){.tabbar .tab,.tabbar .tab span{transition:none}}

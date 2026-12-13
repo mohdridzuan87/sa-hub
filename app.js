@@ -1,5 +1,56 @@
 /* SA Hub: satu app untuk 8 alat SA Wan (peringkat 1: shell + iframe). */
 "use strict";
+/* Glass nav: penunjuk meluncur dengan regangan dan picit (rujukan: video Navigation Tabs 1 dan 2, Wan 13 Dis 2026).
+   sync(nav, kunci, selektorAktif, {icon, notch, size, y}) letak/animasi penunjuk .gn-ind ke item aktif. Hormati prefers-reduced-motion. */
+const GlassNav = (() => {
+  const mem = new Map(), reg = new Map();
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = t => { const c = 1.15, u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
+  const box = (nav, el, o) => {
+    const n = nav.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const b = { x: r.left - n.left - nav.clientLeft, y: r.top - n.top - nav.clientTop, w: r.width, h: r.height };
+    return o.size ? { x: b.x + b.w / 2 - o.size / 2, y: o.y, w: o.size, h: o.size } : b;
+  };
+  const paint = (nav, ind, r, o, sq, st) => {
+    ind.style.width = (r.w + st) + "px"; ind.style.height = r.h + "px";
+    ind.style.transform = "translate(" + (r.x - st / 2) + "px," + r.y + "px) scale(1," + (1 - sq) + ")";
+    if (o.notch) nav.style.setProperty("--nx", (r.x + r.w / 2) + "px");
+  };
+  function sync(nav, key, sel, o = {}, instant) {
+    if (!nav) return;
+    reg.set(key, [nav, sel, o]);
+    const on = nav.querySelector(sel);
+    let ind = nav.querySelector(":scope > .gn-ind");
+    if (!ind) { ind = document.createElement("i"); ind.className = "gn-ind"; ind.setAttribute("aria-hidden", "true"); nav.prepend(ind); }
+    cancelAnimationFrame(ind._raf);
+    const ok = !!on && nav.offsetWidth > 0;
+    nav.classList.toggle("gn-has", !!on);
+    nav.classList.toggle("gn-ok", ok);
+    if (!ok) { ind.style.opacity = "0"; if (!on) mem.delete(key); return; }
+    ind.style.opacity = "";
+    if (o.icon) { const s = on.querySelector("svg"); if (s) ind.replaceChildren(s.cloneNode(true)); else ind.replaceChildren(); }
+    const from = mem.get(key), to0 = box(nav, on, o);
+    if (!from || instant || still() || (Math.abs(from.x - to0.x) < .5 && Math.abs(from.w - to0.w) < .5)) { paint(nav, ind, to0, o, 0, 0); mem.set(key, to0); return; }
+    const t0 = performance.now();
+    const step = now => {
+      if (!on.isConnected) return;
+      const p = Math.min(1, (now - t0) / 560), to = box(nav, on, o), e = ease(p), s = Math.sin(Math.PI * p);
+      const r = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
+      paint(nav, ind, r, o, .1 * s, Math.min(Math.abs(to.x - from.x) * .3, 34) * s);
+      mem.set(key, r);
+      if (p < 1) ind._raf = requestAnimationFrame(step); else mem.set(key, to);
+    };
+    ind._raf = requestAnimationFrame(step);
+  }
+  const resync = () => reg.forEach(([n, s, o], k) => { if (n.isConnected) sync(n, k, s, o, true); });
+  addEventListener("resize", resync);
+  if (document.fonts) document.fonts.ready.then(resync);
+  /* Kawalan segmen (.seg): penunjuk ikut butang .on walaupun paparan dibina semula. */
+  let q = 0;
+  const segs = () => document.querySelectorAll(".seg").forEach((sg, i) => { const b = sg.querySelector("button"); sync(sg, "seg:" + ((b && b.dataset.set) || i), "button.on"); });
+  const watchSegs = () => { new MutationObserver(() => { cancelAnimationFrame(q); q = requestAnimationFrame(segs); }).observe(document.body, { childList: true, subtree: true }); segs(); };
+  return { sync, segs, watchSegs };
+})();
 const BASE = "https://mohdridzuan87.github.io/";
 
 const P = {
@@ -400,8 +451,11 @@ function renderMaster() {
   $("masterScroll").classList.toggle("tl-page", S.tab === "tools" || S.tab === "today");
   $("masterScroll").classList.toggle("tl-fit", S.tab === "tools" || S.tab === "today");
   if (focused) { const q = $("q"); q.focus(); q.setSelectionRange(pos, pos); }
-  const tabs = TABS.map(t => `<button class="tab${t.id === S.tab ? " on" : ""}" data-tab="${t.id}">${ic(t.icon)}${t.name}</button>`).join("");
-  $("tabbar").innerHTML = tabs;
+  /* Tab bar dibina sekali sahaja supaya animasi kembang dan penunjuk meluncur tidak terputus. */
+  const tbEl = $("tabbar");
+  if (tbEl.querySelectorAll(".tab").length !== TABS.length) tbEl.innerHTML = TABS.map(t => `<button class="tab" data-tab="${t.id}">${ic(t.icon)}<span>${t.name}</span></button>`).join("");
+  tbEl.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
+  GlassNav.sync(tbEl, "hub-tabs", ".tab.on");
   const counts = { customers: CUST.filter(active).length, tools: TOOLS.length };
   $("sidebar").innerHTML = `<div class="brand"><img src="icons/icon-192.png" alt="">SA Hub</div>` +
     TABS.map(t => `<button class="sb-item${t.id === S.tab ? " on" : ""}" data-tab="${t.id}">${ic(t.icon)}${t.name}<span class="ct">${counts[t.id] || ""}</span></button>`).join("") +
