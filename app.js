@@ -546,7 +546,7 @@ const SwipeNav = {
       return false;
     };
     addEventListener("touchstart", e => {
-      if (e.touches.length !== 1 || (o.enabled && !o.enabled()) || blocked(e.target)) { s = null; return; }
+      if (e.touches.length !== 1 || (o.enabled && !o.enabled(e)) || blocked(e.target)) { s = null; return; }
       const t = e.touches[0]; s = { x: t.clientX, y: t.clientY, t: Date.now() };
     }, { passive: true });
     addEventListener("touchend", e => {
@@ -559,5 +559,5 @@ const SwipeNav = {
     }, { passive: true });
   }
 };
-SwipeNav.init({ order: () => TABS.map(t => t.id), current: () => S.tab, go: setTab, enabled: () => !wide.matches && !S.stack.length && !document.querySelector('[role="dialog"]:not([hidden]),.modal:not([hidden]),.sheet:not([hidden]),.lock:not([hidden])') });
+SwipeNav.init({ order: () => TABS.map(t => t.id), current: () => S.tab, go: setTab, enabled: e => (wide.matches ? !!(e.target.closest && e.target.closest('#master')) : !S.stack.length) && !document.querySelector('[role="dialog"]:not([hidden]),.modal:not([hidden]),.sheet:not([hidden]),.lock:not([hidden])') });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
