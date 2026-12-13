@@ -559,5 +559,5 @@ const SwipeNav = {
     }, { passive: true });
   }
 };
-SwipeNav.init({ order: () => TABS.map(t => t.id), current: () => S.tab, go: setTab, enabled: () => !wide.matches && !S.stack.length && !document.querySelector('[role="dialog"],.modal,.sheet') });
+SwipeNav.init({ order: () => TABS.map(t => t.id), current: () => S.tab, go: setTab, enabled: () => !wide.matches && !S.stack.length && !document.querySelector('[role="dialog"]:not([hidden]),.modal:not([hidden]),.sheet:not([hidden]),.lock:not([hidden])') });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
