@@ -354,9 +354,11 @@ function extractName(text, cat) {
 const SEP = "\n=====\n";   // the readings of one file are kept in one text, best reading first
 /* The name from the best reading; if another reading has the same name but longer (a hologram can hide the last word
    in one reading), take the longer one. */
+/* How much a reading looks like a real name: a BIN / BINTI / A/L / A/P word is a strong sign, real-length words count, one or two letter scraps count against. */
+const nameScore = n => { const t = n.split(" "), w = x => x.replace(/[^A-Z]/g, "").length; return (NAMEKEY.test(n) ? 4 : 0) + t.filter(x => w(x) >= 3).length - t.filter(x => w(x) <= 2 && !NAMEKEY.test(" " + x + " ")).length; };
 function bestName(text, cat) {
   const all = String(text || "").split(SEP).map(t => extractName(t, cat)).filter(Boolean);
-  let n = all[0] || "";
+  let n = all.reduce((b, d) => (nameScore(d) > nameScore(b) ? d : b), all[0] || "");   // the most name-like reading (earlier wins a tie)
   for (const d of all) if (n && d.startsWith(n + " ")) n = d;
   return n;
 }
@@ -405,16 +407,34 @@ async function ocrRun(cv, psm) {
 function prep(cv, mode) {
   const w = cv.width, h = cv.height, c = document.createElement("canvas"); c.width = w; c.height = h;
   const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(cv, 0, 0);
-  const im = x.getImageData(0, 0, w, h), d = im.data, hist = new Uint32Array(256), n = w * h, mx = mode === "max";
+  const im = x.getImageData(0, 0, w, h), d = im.data, hist = new Uint32Array(256), n = w * h, mx = mode === "max" || mode === "bw";
   for (let i = 0; i < d.length; i += 4) { const g = mx ? Math.max(d[i], d[i + 1], d[i + 2]) : (d[i] * 77 + d[i + 1] * 151 + d[i + 2] * 28) >> 8; d[i] = g; hist[g]++; }
   let lo = 0, hi = 255, a = 0;
   for (; lo < 255; lo++) { a += hist[lo]; if (a >= n * 0.01) break; }
   for (a = 0; hi > 0; hi--) { a += hist[hi]; if (a >= n * 0.01) break; }
   if (hi - lo < 60) lo = Math.max(0, hi - 60);   // a page that is nearly all background: the darkest 1% is already background, so keep a real range (else the page turns black)
   const k = 255 / Math.max(40, hi - lo);
-  for (let i = 0; i < d.length; i += 4) { const g = (d[i] - lo) * k, v = g < 0 ? 0 : g > 255 ? 255 : g; d[i] = d[i + 1] = d[i + 2] = v; }
+  const gr = mode === "bw" ? new Uint8Array(n) : null;
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) { const g = (d[i] - lo) * k, v = g < 0 ? 0 : g > 255 ? 255 : g; d[i] = d[i + 1] = d[i + 2] = v; if (gr) gr[p] = v; }
+  if (gr) bw(gr, d, w, h);
   x.putImageData(im, 0, 0);
   return c;
+}
+/* True black and white (Wan 13 Dec 2026), for I.C / License photos. A pixel turns black only when it is clearly darker than
+   the area around it (the mean of a window about 1/6 of the photo; tested on made-up cards with glare: 1/12 radius read best), so dark print stays black while the card's background
+   pattern, the hologram and uneven light turn white. A fixed cut-off would lose half the card in the shadow. */
+function bw(gr, d, w, h) {
+  const W = w + 1, ii = new Uint32Array(W * (h + 1)), r = Math.max(8, Math.round(Math.min(w, h) / 12));
+  for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += gr[y * w + x]; ii[(y + 1) * W + x + 1] = ii[y * W + x + 1] + row; } }
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r);
+      const mean = (ii[(y1 + 1) * W + x1 + 1] - ii[y0 * W + x1 + 1] - ii[(y1 + 1) * W + x0] + ii[y0 * W + x0]) / ((x1 - x0 + 1) * (y1 - y0 + 1));
+      const v = gr[y * w + x] < mean * 0.85 - 6 ? 0 : 255, i = (y * w + x) * 4;
+      d[i] = d[i + 1] = d[i + 2] = v;
+    }
+  }
 }
 /* Turn a canvas or bitmap clockwise by 90, 180 or 270 degrees (optionally shrunk so its longest side is maxEdge). */
 function rotCanvas(src, deg, maxEdge) {
@@ -437,6 +457,8 @@ function readOk(it, ps) {
 /* A second reading with the plain grey picture: it picks up what the first missed (on an I.C: the number and the title). */
 async function finish(cv, it, a) {
   const ps = [a];
+  const weak = () => { const t = joinParts(ps), cat = it.cat || classify(t); return !readOk(it, ps) || ((cat === "ic" || cat === "lic") && !NAMEKEY.test(bestName(t, cat))); };   // an I.C / License name without BIN / BINTI is checked with the black and white reading too
+  if (weak()) ps.push(await ocrRun(prep(cv, "bw"), "3"));     // black and white: print only, no pattern or hologram
   if (!readOk(it, ps)) ps.push(await ocrRun(prep(cv, "luma"), "6"));
   return ps;
 }
