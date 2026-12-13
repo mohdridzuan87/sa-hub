@@ -72,6 +72,33 @@
   .empty{font-size:15px;color:var(--sub);text-align:center;padding:36px 10px;line-height:1.5}
   .lh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 4px 0;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--sub)}
   .clr{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:980px;background:#fdeceb;color:#a1140d;min-height:36px;padding:0 16px;cursor:pointer;text-transform:none;letter-spacing:0}
+  /* Upload badge: a round button. Blue while files are added, green when they are in, red when some could not be added. */
+  .up{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:14px;transition:opacity .25s}
+  .up.out{opacity:0}
+  .dlb{flex:none;width:72px;height:72px;border-radius:50%;background:var(--blue);transition:background .45s}
+  .up[data-s=ok] .dlb{background:#1fa855}
+  .up[data-s=fail] .dlb{background:#e5413a}
+  .dlb svg{width:100%;height:100%;display:block}
+  .dlb .trk{fill:none;stroke:rgba(255,255,255,.3);stroke-width:2.2}
+  .dlb .arc{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;transition:opacity .2s}
+  .up[data-s=idle] .arc{opacity:0}
+  .dlb .arr,.dlb .ck,.dlb .wv{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+  .dlb .arr{transform-origin:48px 46px;transition:transform .32s cubic-bezier(.6,0,.3,1),opacity .22s}
+  .up:not([data-s=idle]) .arr{transform:scaleY(.06);opacity:0}
+  .dlb .wv{opacity:0;transition:opacity .2s}
+  .up[data-s=run] .wv,.up[data-s=fail] .wv{opacity:1}
+  .dlb .ck{stroke-dasharray:60;stroke-dashoffset:60}
+  .up[data-s=ok] .wv{opacity:0;transition:opacity .2s .35s}
+  .up[data-s=ok] .ck{stroke-dashoffset:0;transition:stroke-dashoffset .4s ease .45s}
+  .dlb .pc{fill:#fff;font:700 12px var(--font);opacity:.9;transition:opacity .2s}
+  .up[data-s=idle] .pc,.up[data-s=ok] .pc,.up[data-s=fail] .pc{opacity:0}
+  .ut{flex:1;min-width:0}
+  .ut b{display:block;font-size:16px}
+  .ut span{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+  .up[data-s=ok] .ut b{color:#0f7a37}.up[data-s=fail] .ut b{color:#a1140d}
+  .ui{font-size:12.5px;line-height:1.4;color:#a1140d;margin-top:4px;overflow-wrap:anywhere}
+  .ux{flex:none;font:inherit;font-size:14px;font-weight:600;border:0;border-radius:980px;background:#e8e8ed;color:var(--ink);min-height:36px;padding:0 16px;cursor:pointer}
+  @media(prefers-reduced-motion:reduce){.up,.dlb,.dlb *{transition:none!important}}
   .note.ok{background:#e7f7ec;color:#0f7a37;align-items:center}
   .note.ok button{background:#0f7a37;color:#fff;border-radius:980px;min-height:36px;padding:0 16px;font-size:14px}
   .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(245,245,247,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:.5px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
@@ -131,6 +158,18 @@
   </div>
 
   <div class="status" id="status"></div>
+  <div class="up" id="up" data-s="" hidden role="status" aria-live="polite">
+    <div class="dlb"><svg viewBox="0 0 96 96" aria-hidden="true">
+      <circle class="trk" cx="48" cy="48" r="38"/>
+      <circle class="arc" id="dlArc" cx="48" cy="48" r="38" transform="rotate(-90 48 48)"/>
+      <path class="arr" d="M48 28V64M35 52l13 13 13-13"/>
+      <path class="wv" id="dlWv" d=""/>
+      <path class="ck" d="M34 49l10 10 19-22"/>
+      <text class="pc" id="dlPc" x="48" y="69" text-anchor="middle">0%</text>
+    </svg></div>
+    <div class="ut"><b id="upT"></b><span id="upS"></span><div class="ui" id="upI"></div></div>
+    <button type="button" class="ux" id="upX" hidden>OK</button>
+  </div>
   <div id="list"></div>
 </div>
 
@@ -521,6 +560,76 @@ function markDone(kind) { D.done = kind; D.doneAt = Date.now(); flush(); render(
 addEventListener("pagehide", () => { if (saveT) flush(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && saveT) flush(); });
 
+/* ---------- Upload badge ----------
+   A round button that shows files being added: the arrow collapses into a line, the line becomes a wave with the
+   percentage under it while a ring fills clockwise. Done: the wave goes flat, the button turns green and the line
+   becomes a tick. Failed: it turns red, the wave goes flat and the ring stops at what was added. */
+const Up = (() => {
+  const el = $("up"), arc = $("dlArc"), wv = $("dlWv"), pc = $("dlPc"), tt = $("upT"), ss = $("upS"), ii = $("upI"), okb = $("upX");
+  const C = 2 * Math.PI * 38, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let st = "", target = 0, shown = 0, amp = 0, ph = 0, raf = 0, last = 0, t1 = 0, t2 = 0, t3 = 0, pend = "", okMsg = ["", ""];
+  const setState = s => { st = s; el.dataset.s = s; };
+  function draw() {
+    arc.style.strokeDasharray = Math.max(0.01, shown * C) + " " + C;
+    let d = "";
+    for (let i = 0; i < 28; i++) { const u = i / 27; d += (i ? "L" : "M") + (30 + 36 * u).toFixed(1) + " " + (46 + amp * Math.sin(u * 6.2832 + ph)).toFixed(2); }
+    wv.setAttribute("d", d);
+    pc.textContent = Math.round(shown * 100) + "%";
+  }
+  function frame(t) {
+    raf = 0;
+    const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
+    const gap = target - shown;
+    if (gap > 0) shown = reduce ? target : Math.min(target, shown + Math.max(gap * dt * 7, Math.min(gap, dt * 1.2)));
+    if (pend === "ok" && shown >= 0.995) {
+      shown = 1; pend = ""; setState("ok"); tt.textContent = okMsg[0]; ss.textContent = okMsg[1];
+      t2 = setTimeout(hide, 2400);
+    }
+    amp += ((st === "run" ? (reduce ? 3 : 5.5) : 0) - amp) * Math.min(1, dt * 9);
+    if (st === "run" && !reduce) ph += dt * 5;
+    draw();
+    if (st === "run" || st === "idle" || pend || Math.abs(target - shown) > 0.002 || amp > 0.05) raf = requestAnimationFrame(frame);
+  }
+  const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  function hide() {
+    clearTimeout(t2); clearTimeout(t3);
+    el.classList.add("out");
+    t3 = setTimeout(() => { if (el.classList.contains("out")) { el.hidden = true; setState(""); } }, 260);
+  }
+  return {
+    begin() {
+      clearTimeout(t1); clearTimeout(t2); clearTimeout(t3);
+      pend = ""; target = shown = amp = ph = 0;
+      ii.innerHTML = ""; okb.hidden = true; tt.textContent = "Adding files…"; ss.textContent = "";
+      el.classList.remove("out"); el.hidden = false; setState("idle"); draw(); kick();
+      t1 = setTimeout(() => { if (st === "idle") { setState("run"); kick(); } }, reduce ? 0 : 280);   // the arrow collapses first
+    },
+    set(done, total) {
+      if (st !== "idle" && st !== "run") return;
+      target = Math.max(target, total ? done / total : 0);
+      tt.textContent = "Adding " + (total === 1 ? "file" : "files") + "…"; ss.textContent = done + " of " + total + " done";
+      kick();
+    },
+    end(bad, total) {
+      clearTimeout(t1);
+      if (st === "idle") setState("run");
+      if (bad) {
+        pend = ""; target = total ? (total - bad) / total : 0; setState("fail");
+        tt.textContent = bad + " of " + total + (total === 1 ? " file" : " files") + " not added"; ss.textContent = "";
+        ii.innerHTML = issues.map(esc).join("<br>"); okb.hidden = false;
+      } else {
+        target = 1; pend = "ok";
+        okMsg = [total + (total === 1 ? " file added" : " files added"), "They are in this PDF."];
+      }
+      kick();
+    },
+    clearFail() { if (st === "fail") hide(); },
+    hide
+  };
+})();
+$("upX").addEventListener("click", () => { issues = []; Up.hide(); });
+const batch = { total: 0, done: 0, bad: 0 };
+
 /* ---------- Adding files ---------- */
 async function normImage(file) {
   let bmp;
@@ -538,7 +647,9 @@ async function normImage(file) {
 async function ingest(files, forceCat) {
   files = Array.prototype.slice.call(files || []);
   if (!files.length) return;
-  const d = D; adding++; render();
+  const d = D;
+  if (!adding) { issues = []; batch.total = batch.done = batch.bad = 0; Up.begin(); }   // a new round of adding: forget the last round's problems
+  adding++; batch.total += files.length; Up.set(batch.done, batch.total); render();
   for (const f of files) {
     try {
       const nm = f.name || "photo";
@@ -556,9 +667,11 @@ async function ingest(files, forceCat) {
       if (forceCat) { it.cat = forceCat; it.manual = true; it.det = "chip"; }
       else { const g = guessByName(nm); if (g) { it.cat = g; it.det = "name"; } }
       d.items.push(it);
-    } catch (e) { issues.push((f.name || "File") + ": " + e.message); }
+    } catch (e) { issues.push((f.name || "File") + ": " + e.message); batch.bad++; }
+    batch.done++; Up.set(batch.done, batch.total);
   }
   adding--;
+  if (!adding) Up.end(batch.bad, batch.total);
   if (d === D) { touch(); render(); pumpScan(); }
   else { if (!gone.has(d.id)) { d.updated = Date.now(); DB.put(snap(d)).catch(() => {}); } render(); }
 }
@@ -627,11 +740,9 @@ function renderList() {
 }
 function renderStatus() {
   const left = D.items.filter(needScan).length, h = [];
-  if (adding) h.push(`<div class="note"><i class="spin"></i><span>Adding files…</span></div>`);
   if (scanBusy && !ocrErr && left) h.push(`<div class="note"><i class="spin"></i><span>Reading documents to sort them and find the name… ${left} left. You can keep adding files.</span></div>`);
   if (ocrErr) h.push(`<div class="note warn"><span>The reader could not load (it needs internet the first time). Choose a type for each unsorted file, and type the name above.</span><button type="button" data-retry>Try again</button></div>`);
   if (D.done && D.items.length) h.push(`<div class="note ok"><span>${D.done === "shared" ? "Shared" : "Saved"} as <b>${esc(outName())}</b>. Finished with this customer?</span><button type="button" data-clearall>Clear files</button></div>`);
-  if (issues.length) h.push(`<div class="note err"><span>Not added:<br>${issues.map(esc).join("<br>")}</span><button type="button" data-clear>OK</button></div>`);
   $("status").innerHTML = h.join("");
 }
 function renderHint() {
@@ -714,7 +825,6 @@ $("list").addEventListener("change", e => {
 });
 $("status").addEventListener("click", e => {
   if (e.target.closest("[data-clearall]")) { clearAll(); return; }
-  if (e.target.closest("[data-clear]")) { issues = []; render(); }
   if (e.target.closest("[data-retry]")) pumpScan();
 });
 
@@ -789,7 +899,7 @@ async function openSheet() {
 }
 function switchTo(d) {
   D.items.forEach(i => { if (i.url) { URL.revokeObjectURL(i.url); i.url = null; } });
-  D = d; built = null; issues = []; $("sheet").hidden = true;
+  D = d; built = null; issues = []; Up.clearFail(); $("sheet").hidden = true;
   render(); pumpScan();
 }
 $("draftsBtn").addEventListener("click", openSheet);
