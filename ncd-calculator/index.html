@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<title>NCD Calculator</title>
+<style>
+  :root{--ink:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;--bg:#f5f5f7;--blue:#0071e3;--green:#25d366;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px calc(40px + env(safe-area-inset-bottom))}
+  .eyebrow{font-size:14px;font-weight:600;color:var(--sub);letter-spacing:.01em;margin:0 0 4px}
+  h1{font-size:40px;line-height:1.08;letter-spacing:-.025em;font-weight:700;margin:0 0 8px}
+  .lede{font-size:17px;line-height:1.47;color:var(--sub);margin:0 0 26px;max-width:560px}
+  .grid{display:grid;gap:22px;grid-template-columns:1fr}
+  @media(min-width:860px){.grid{grid-template-columns:380px 1fr;align-items:start}}
+  .grid>*{min-width:0}
+  .card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:0 0 7px}
+  .f{margin-bottom:18px}
+  input,select{width:100%;font:inherit;font-size:17px;color:var(--ink);background:#f5f5f7;border:1px solid transparent;border-radius:12px;padding:13px 14px;outline:none;-webkit-appearance:none;appearance:none;min-height:50px}
+  input:focus,select:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(0,113,227,.12)}
+  .pre{position:relative}.pre span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:17px;color:var(--sub);pointer-events:none}
+  .pre input{padding-left:46px}
+  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#f5f5f7;border-radius:12px;padding:3px;gap:3px}
+  .seg button{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:10px;background:transparent;color:var(--sub);min-height:42px;cursor:pointer;min-width:0;padding:0 4px}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .opts.four{grid-template-columns:repeat(4,1fr)}
+  .opts button{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:11px;background:#f5f5f7;color:var(--ink);min-height:46px;cursor:pointer;min-width:0;padding:0}
+  .opts button.on{background:var(--ink);color:#fff}
+  .hint{font-size:13px;color:var(--sub);margin-top:7px;line-height:1.4}
+  .hint a{color:var(--blue);text-decoration:none}
+  details{margin-top:4px}summary{font-size:15px;color:var(--blue);cursor:pointer;list-style:none;padding:4px 0}summary::-webkit-details-marker{display:none}
+  details[open] summary{margin-bottom:14px}
+  .btns{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  .btn{font:inherit;font-size:17px;font-weight:600;border:0;border-radius:980px;min-height:52px;padding:0 22px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none}
+  .btn.wa{background:var(--green);color:#fff}.btn.ghost{background:#e8e8ed;color:var(--ink)}
+  .btn:disabled{opacity:.4}
+  .btn svg{width:21px;height:21px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .poster{background:#fff;border-radius:22px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .poster canvas{width:100%;height:auto;display:block;border-radius:14px;background:#f5f5f7}
+  .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(29,29,31,.92);color:#fff;font-size:15px;padding:12px 18px;border-radius:980px;opacity:0;transition:.25s;pointer-events:none;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">SA Hub</p>
+  <h1>NCD Calculator.</h1>
+  <p class="lede">Pick the No Claim Discount and add the car value. Get a poster of the discount and the estimated premium, ready to send on WhatsApp.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="f">
+        <label>Vehicle</label>
+        <div class="seg" id="veh"><button type="button" data-v="car">Private car</button><button type="button" data-v="moto">Motorcycle</button><button type="button" data-v="com">Commercial</button></div>
+      </div>
+      <div class="f">
+        <label>NCD for this renewal</label>
+        <div class="opts" id="ncd"></div>
+        <div class="hint" id="ncdHint"></div>
+        <div class="hint">Not sure? <a href="https://www.mycarinfo.com.my/" target="_blank" rel="noopener">Check the NCD on mycarinfo.com.my</a></div>
+      </div>
+      <div class="f" id="modeBox">
+        <label>Premium</label>
+        <div class="seg" id="mode"><button type="button" data-m="est">Estimate</button><button type="button" data-m="quote">From quotation</button></div>
+      </div>
+      <div id="estBox">
+        <div class="f">
+          <label for="sum">Sum insured (car value)</label>
+          <div class="pre"><span>RM</span><input id="sum" inputmode="decimal" placeholder="e.g. 80,000" autocomplete="off"></div>
+        </div>
+        <div class="f">
+          <label for="cc">Engine capacity</label>
+          <select id="cc"></select>
+          <div class="hint">Electric car: choose "From quotation".</div>
+        </div>
+        <div class="f">
+          <label>Region</label>
+          <div class="seg" id="reg"><button type="button" data-r="wm">Semenanjung</button><button type="button" data-r="em">Sabah · Sarawak · Labuan</button></div>
+        </div>
+      </div>
+      <div class="f" id="quoteBox">
+        <label for="basic">Basic premium before NCD</label>
+        <div class="pre"><span>RM</span><input id="basic" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+        <div class="hint">Leave empty to show the NCD scale only.</div>
+      </div>
+      <details>
+        <summary>More options</summary>
+        <div class="f">
+          <label for="add">Add-ons (windscreen, flood and so on)</label>
+          <div class="pre"><span>RM</span><input id="add" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+          <div class="hint">NCD does not reduce add-ons.</div>
+        </div>
+        <div class="f">
+          <label for="plate">Car / plate no. (optional, shown on poster)</label>
+          <input id="plate" placeholder="e.g. Vios 1.5G · ABC 1234" autocomplete="off">
+        </div>
+        <div class="f">
+          <label for="by">Prepared by</label>
+          <input id="by" placeholder="Your name" autocomplete="off">
+        </div>
+      </details>
+      <div class="f" style="margin:14px 0 0">
+        <label>Poster language</label>
+        <div class="seg" id="lang"><button type="button" data-l="en">English</button><button type="button" data-l="ms">Bahasa Melayu</button></div>
+      </div>
+      <div class="btns">
+        <button class="btn wa" id="share">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
+          Share to WhatsApp
+        </button>
+        <div class="row2">
+          <button class="btn ghost" id="save">Save image</button>
+          <button class="btn ghost" id="text">Send as text</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="poster">
+      <canvas id="cv" width="1080" height="1350" aria-label="NCD poster preview"></canvas>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const KEY = "ncdcalc.v1";
+const FONT = '-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif';
+
+// Skala NCD (PIAM): tahun 0 = tiada NCD, seterusnya satu tangga bagi setiap tahun tanpa tuntutan.
+const NCD = { car: [0, 25, 30, 38.33, 45, 55], moto: [0, 15, 20, 25], com: [0, 15, 20, 25] };
+// Motor Tariff komprehensif kereta persendirian: premium RM1,000 pertama ikut cc, kemudian kadar setiap RM1,000 (atau sebahagian).
+const CC = [1400, 1650, 2200, 3050, 4100, 4250, 4400, Infinity];
+const CCN = ["Up to 1,400 cc", "1,401 – 1,650 cc", "1,651 – 2,200 cc", "2,201 – 3,050 cc", "3,051 – 4,100 cc", "4,101 – 4,250 cc", "4,251 – 4,400 cc", "Above 4,400 cc"];
+const TARIFF = {
+  wm: { base: [273.8, 305.5, 339.1, 372.6, 404.3, 436, 469.6, 501.3], per: 26 },
+  em: { base: [196.2, 220, 243.9, 266.5, 290.4, 313, 336.9, 359.5], per: 20.3 }
+};
+const SST = 0.08, STAMP = 10;
+
+// Teks poster + WhatsApp dalam 2 bahasa. Nama bulan kekal English (peraturan tetap Wan).
+const L = {
+  en: { app: "NCD Calculator", title: "Your estimated insurance premium.", title0: "Your No Claim Discount.", asof: d => `As of ${d}`,
+    veh: { car: "Private car", moto: "Motorcycle", com: "Commercial vehicle" },
+    total: "Estimated total premium", save: (a, p) => `You save ${a} with ${p} NCD`, none: "No NCD discount for this renewal", now: "NCD for this renewal",
+    nextUp: p => `Next year ${p} if no claim`, atMax: p => `Stays at ${p} if no claim`, claim: "After a claim: 0%", ladder: "NCD scale",
+    basic: "Basic premium", disc: p => `NCD discount (${p})`, after: "After NCD", add: "Add-ons", sst: "Service tax 8%", stamp: "Stamp duty", tot: "Estimated total",
+    year: n => n === 0 ? "New policy" : `After ${n} claim-free year${n > 1 ? "s" : ""}`, yearMax: n => `${n} claim-free years or more`,
+    info: (s, c, r) => `Sum insured ${s} · ${c} · ${r}`, region: { wm: "Semenanjung", em: "Sabah, Sarawak, Labuan" },
+    f1: "Estimate only, not the exact amount. Actual premium follows the insurer's quotation.",
+    f2est: "Basic premium follows the old Motor Tariff. Insurers now set their own prices.", f2: "NCD follows the standard scale used by Malaysian insurers.",
+    wTitle: "Insurance Premium (Estimate)", wTitle0: "No Claim Discount (NCD)", wNote: d => `_As of ${d}. Estimate only, not the exact amount. Actual premium follows the insurer's quotation._` },
+  ms: { app: "Kiraan NCD", title: "Anggaran premium insurans anda.", title0: "Diskaun tanpa tuntutan anda (NCD).", asof: d => `Setakat ${d}`,
+    veh: { car: "Kereta persendirian", moto: "Motosikal", com: "Kenderaan komersial" },
+    total: "Anggaran jumlah premium", save: (a, p) => `Anda jimat ${a} dengan NCD ${p}`, none: "Tiada diskaun NCD untuk pembaharuan ini", now: "NCD untuk pembaharuan ini",
+    nextUp: p => `Tahun depan ${p} jika tiada tuntutan`, atMax: p => `Kekal ${p} jika tiada tuntutan`, claim: "Jika ada tuntutan: 0%", ladder: "Tangga NCD",
+    basic: "Premium asas", disc: p => `Diskaun NCD (${p})`, after: "Selepas NCD", add: "Perlindungan tambahan", sst: "Cukai perkhidmatan 8%", stamp: "Duti setem", tot: "Anggaran jumlah",
+    year: n => n === 0 ? "Polisi baharu" : `Selepas ${n} tahun tanpa tuntutan`, yearMax: n => `${n} tahun tanpa tuntutan atau lebih`,
+    info: (s, c, r) => `Nilai diinsuranskan ${s} · ${c} · ${r}`, region: { wm: "Semenanjung", em: "Sabah, Sarawak, Labuan" },
+    f1: "Anggaran sahaja, bukan jumlah tepat. Premium sebenar ikut quotation syarikat insurans.",
+    f2est: "Premium asas ikut Motor Tariff lama. Syarikat insurans kini tetapkan harga sendiri.", f2: "NCD ikut tangga standard syarikat insurans di Malaysia.",
+    wTitle: "Premium Insurans (Anggaran)", wTitle0: "Diskaun Tanpa Tuntutan (NCD)", wNote: d => `_Setakat ${d}. Anggaran sahaja, bukan jumlah tepat. Premium sebenar ikut quotation syarikat insurans._` }
+};
+const T = () => L[lang];
+
+const st = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+const S = { veh: NCD[st.veh] ? st.veh : "car", step: Number.isInteger(st.step) ? st.step : 1, mode: st.mode === "quote" ? "quote" : "est", reg: st.reg === "em" ? "em" : "wm" };
+let lang = st.lang === "ms" ? "ms" : "en", R = null;
+
+const num = id => { const v = parseFloat(String($(id).value).replace(/[^0-9.]/g, "")); return v > 0 ? v : 0; };
+const sen = v => Math.round(v * 100 + 1e-7) / 100;
+const rm = v => "RM " + v.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pc = v => `${v}%`;
+const dlong = d => `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const save = () => localStorage.setItem(KEY, JSON.stringify({ ...S, lang, sum: $("sum").value, cc: $("cc").value, basic: $("basic").value, add: $("add").value, plate: $("plate").value, by: $("by").value }));
+
+function calc() {
+  const scale = NCD[S.veh], step = Math.min(S.step, scale.length - 1), rate = scale[step];
+  const est = S.veh === "car" && S.mode === "est";
+  const sum = num("sum"), band = +$("cc").value;
+  let basic = 0;
+  if (est) { if (sum >= 1000) basic = sen(TARIFF[S.reg].base[band] + Math.ceil((sum - 1000) / 1000) * TARIFF[S.reg].per); }
+  else basic = sen(num("basic"));
+  const r = { scale, step, rate, next: scale[Math.min(step + 1, scale.length - 1)], max: step === scale.length - 1, est, sum, band, basic, date: new Date() };
+  if (basic) {
+    r.disc = sen(basic * rate / 100); r.after = sen(basic - r.disc); r.add = sen(num("add"));
+    r.sst = sen((r.after + r.add) * SST); r.total = sen(r.after + r.add + r.sst + STAMP);
+  }
+  return r;
+}
+
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function fit(c, txt, max, size, weight) { let s = size; c.font = `${weight} ${s}px ${FONT}`; while (c.measureText(txt).width > max && s > 16) { s -= 1; c.font = `${weight} ${s}px ${FONT}`; } }
+function grad(c, x0, x1) { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, "#0071e3"); g.addColorStop(1, "#7a3cf0"); return g; }
+
+function draw(r) {
+  const cv = $("cv"), c = cv.getContext("2d"), W = 1080, H = 1350, P = 84, X = P - 20, CW = W - 2 * P + 40, ix = P + 26, iw = W - 2 * P - 52, t = T();
+  const line = (txt, x, y, color, size, weight, max, align) => { c.fillStyle = color; c.textAlign = align || "left"; fit(c, txt, max || iw, size, weight); c.fillText(txt, x, y); c.textAlign = "left"; };
+  const card = (y, h) => { c.fillStyle = "#fff"; rr(c, X, y, CW, h, 40); c.fill(); };
+  c.fillStyle = "#f5f5f7"; c.fillRect(0, 0, W, H);
+  c.textBaseline = "alphabetic";
+
+  // header
+  const by = $("by").value.trim(), plate = $("plate").value.trim();
+  line(t.app, P, 118, "#6e6e73", 30, 600, 500);
+  if (by) line(by, W - P, 118, "#1d1d1f", 24, 600, 360, "right");
+  const title = r.basic ? t.title : t.title0;
+  line(title, P, 200, "#1d1d1f", 74, 700, W - 2 * P);
+  line(`${t.veh[S.veh]} · ${plate || t.asof(dlong(r.date))}`, P, 252, "#6e6e73", 32, 400, W - 2 * P);
+
+  // hero
+  card(290, 320);
+  line(r.basic ? t.total : t.now, ix, 362, "#6e6e73", 30, 600);
+  const big = r.basic ? rm(r.total) : pc(r.rate);
+  fit(c, big, iw, 128, 700);
+  c.fillStyle = grad(c, ix, ix + c.measureText(big).width); c.fillText(big, ix - 4, 496);
+  line(r.basic ? (r.rate ? t.save(rm(r.disc), pc(r.rate)) : t.none) : (r.max ? t.atMax(pc(r.rate)) : t.nextUp(pc(r.next))), ix, 568, "#1d1d1f", 42, 600);
+
+  // tangga NCD: palang semasa berwarna penuh, palang tahun depan bergaris
+  card(630, 290);
+  line(t.ladder, ix, 682, "#6e6e73", 28, 600, 400);
+  const n = r.scale.length, gap = 16, bw = (iw - gap * (n - 1)) / n, base = 852;
+  r.scale.forEach((v, i) => {
+    const x = ix + i * (bw + gap), h = 20 + v / r.scale[n - 1] * 92, y = base - h;
+    c.fillStyle = i === r.step ? grad(c, x, x + bw) : "#e8e8ed"; rr(c, x, y, bw, h, 12); c.fill();
+    if (i === r.step + 1) { c.strokeStyle = "#7a3cf0"; c.lineWidth = 3; c.setLineDash([9, 7]); rr(c, x + 1.5, y + 1.5, bw - 3, h - 3, 11); c.stroke(); c.setLineDash([]); }
+    line(pc(v), x + bw / 2, y - 12, i === r.step ? "#1d1d1f" : "#6e6e73", 26, i === r.step ? 700 : 400, bw, "center");
+  });
+  line(r.max ? t.atMax(pc(r.rate)) : t.nextUp(pc(r.next)), ix, 894, "#1d1d1f", 24, 600, iw / 2 + 40);
+  line(t.claim, ix + iw, 894, "#6e6e73", 24, 400, iw / 2 - 60, "right");
+
+  // pecahan premium, atau jadual tangga NCD bila tiada premium
+  card(940, 310);
+  const rows = r.basic
+    ? [[t.basic, rm(r.basic)], [t.disc(pc(r.rate)), "− " + rm(r.disc)], ...(r.add ? [[t.add, rm(r.add)]] : []), [t.sst, rm(r.sst)], [t.stamp, rm(STAMP)], [t.tot, rm(r.total), true]]
+    : r.scale.map((v, i) => [i === n - 1 ? t.yearMax(i) : t.year(i), pc(v), i === r.step]);
+  const rh = Math.min(52, 270 / rows.length);
+  let y = 940 + (310 - rh * rows.length) / 2;
+  rows.forEach(([k, v, strong], i) => {
+    if (i) { c.fillStyle = "#ececf0"; c.fillRect(ix, y, iw, 2); }
+    const ty = y + rh / 2 + 9;
+    line(k, ix, ty, strong ? "#1d1d1f" : "#6e6e73", 27, strong ? 700 : 400, iw * .62);
+    line(v, ix + iw, ty, "#1d1d1f", 29, strong ? 700 : 600, iw * .36, "right");
+    y += rh;
+  });
+
+  // kaki
+  if (r.basic && r.est) line(t.info(rm(r.sum), CCN[r.band], t.region[S.reg]), P, 1280, "#86868b", 22, 400, W - 2 * P);
+  line(t.f1, P, 1309, "#86868b", 22, 400, W - 2 * P);
+  line(r.basic && r.est ? t.f2est : t.f2, P, 1336, "#86868b", 22, 400, W - 2 * P);
+}
+
+function run() {
+  const scale = NCD[S.veh];
+  S.step = Math.max(0, Math.min(S.step, scale.length - 1));
+  const car = S.veh === "car";
+  $("modeBox").hidden = !car;
+  $("estBox").hidden = !(car && S.mode === "est");
+  $("quoteBox").hidden = car && S.mode === "est";
+  $("ncd").className = "opts" + (scale.length === 4 ? " four" : "");
+  $("ncd").innerHTML = scale.map((v, i) => `<button type="button" data-i="${i}" class="${i === S.step ? "on" : ""}">${v}%</button>`).join("");
+  [["veh", "v", S.veh], ["mode", "m", S.mode], ["reg", "r", S.reg], ["lang", "l", lang]].forEach(([id, k, val]) =>
+    $(id).querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset[k] === val)));
+  R = calc();
+  $("ncdHint").textContent = R.max ? `Highest tier. Stays at ${pc(R.rate)} if there is no claim.` : `Next year: ${pc(R.next)} if there is no claim. A claim resets it to 0%.`;
+  save(); draw(R);
+}
+
+$("cc").innerHTML = CCN.map((n, i) => `<option value="${i}">${n}</option>`).join("");
+$("sum").value = st.sum || ""; $("cc").value = st.cc ?? "1"; $("basic").value = st.basic || ""; $("add").value = st.add || "";
+$("plate").value = st.plate || ""; $("by").value = st.by ?? "Wan Jasni";
+const pick = (id, fn) => $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; fn(b.dataset); run(); });
+pick("veh", d => S.veh = d.v); pick("ncd", d => S.step = +d.i); pick("mode", d => S.mode = d.m); pick("reg", d => S.reg = d.r); pick("lang", d => lang = d.l);
+["sum", "basic", "add", "plate", "by"].forEach(id => $(id).addEventListener("input", run));
+$("cc").addEventListener("change", run);
+run();
+
+const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2200); };
+const blob = () => new Promise(res => $("cv").toBlob(res, "image/png"));
+const fname = () => `${lang === "ms" ? "Kiraan-NCD" : "NCD-Estimate"}-${iso(R.date)}.png`;
+const summary = () => {
+  const t = T(), p = $("plate").value.trim(), r = R;
+  return [`*${r.basic ? t.wTitle : t.wTitle0}*${p ? " (" + p + ")" : ""}`, t.veh[S.veh], ``,
+    ...(r.basic ? [`${t.total}: *${rm(r.total)}*`, r.rate ? t.save(rm(r.disc), pc(r.rate)) : t.none, ``,
+      `${t.basic}: ${rm(r.basic)}`, `${t.disc(pc(r.rate))}: -${rm(r.disc)}`, r.add ? `${t.add}: ${rm(r.add)}` : null,
+      `${t.sst}: ${rm(r.sst)}`, `${t.stamp}: ${rm(STAMP)}`,
+      r.est ? t.info(rm(r.sum), CCN[r.band], t.region[S.reg]) : null] : [`${t.now}: *${pc(r.rate)}*`]),
+    r.max ? t.atMax(pc(r.rate)) : t.nextUp(pc(r.next)), t.claim, ``, t.wNote(dlong(r.date))
+  ].filter(x => x !== null).join("\n");
+};
+async function download() {
+  const b = await blob(), a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = fname(); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$("share").addEventListener("click", async () => {
+  const file = new File([await blob()], fname(), { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: T().app }); } catch (e) { if (e.name !== "AbortError") toast("Share failed"); }
+    return;
+  }
+  // Komputer: simpan gambar, buka WhatsApp dengan ringkasan teks; lampirkan gambar dalam WhatsApp.
+  await download();
+  window.open("https://wa.me/?text=" + encodeURIComponent(summary()), "_blank", "noopener");
+  toast("Image saved. Attach it in WhatsApp.");
+});
+$("save").addEventListener("click", async () => { await download(); toast("Image saved"); });
+$("text").addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(summary()), "_blank", "noopener"));
+</script>
+</body>
+</html>

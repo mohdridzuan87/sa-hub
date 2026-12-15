@@ -92,6 +92,7 @@ const TOOLS = [
   { id: "loanscreen", name: "Loan Screening", sub: "Check approval chance from the customer's documents", path: "loan-screening/", group: "sell", color: "#2f6df6", icon: "check" },
   { id: "wachat", name: "Customer Lead To Whatsapp", sub: "Paste a phone number, open the chat", path: "sa-hub/wa-chat/", group: "sell", color: "#25d366", icon: "user" },
   { id: "loanbal", name: "Loan Balance", sub: "Remaining months and amount, poster for WhatsApp", path: "sa-hub/loan-balance/", group: "sell", color: "#30b0c7", icon: "calc" },
+  { id: "ncd", name: "NCD Calculator", sub: "No Claim Discount and premium estimate, poster for WhatsApp", path: "sa-hub/ncd-calculator/", group: "sell", color: "#5856d6", icon: "calc" },
   { id: "breakdown", name: "Payment Breakdown", sub: "Full cost list for the customer", path: "car-payment-breakdown/", group: "sell", color: "#34c759", icon: "receipt" },
   { id: "pricelist", name: "Price List", sub: "Every Toyota variant, updated daily", path: "toyota-price-list/", group: "sell", color: "#ff3b30", icon: "tag" },
   { id: "bankref", name: "Bank Reference Form", sub: "Required information for the bank", path: "maklumat-pelanggan/", group: "paper", color: "#7c4dff", icon: "id", share: true },
@@ -118,6 +119,7 @@ const GLYPH = {
   wachat: `<path fill-rule="evenodd" d="M12 2.3a9.7 9.7 0 0 0-8.3 14.7L2.4 21.7l4.8-1.3A9.7 9.7 0 1 0 12 2.3zM8.6 7.4c.3 0 .5 0 .7.5l.8 1.9c.1.2.1.4 0 .6l-.6.8c-.1.2-.2.3 0 .6.5.9 1.8 2.2 3.1 2.9.3.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l2 .9c.2.1.4.2.4.5 0 .6-.3 1.4-1 1.8-.6.4-1.5.5-2.4.3-2.4-.6-4.4-2.1-5.8-4.3-.9-1.2-1.3-2.5-1-3.6.2-.8.8-1.4 1.3-1.6.2-.1.3-.1.5-.1z"/>`,
   loanscreen: `<path d="M3 15.5a9 9 0 0 1 18 0h-3.4a5.6 5.6 0 0 0-11.2 0z"/><path d="M10.9 16.4l4.1-6.2 1.7 1.1-4.3 6.1z"/><path d="${circ(12, 15.8, 2)}"/><path d="${rr(3, 19.2, 18, 2.2, 1.1)}"/>`,
   loanbal: `<path fill-rule="evenodd" d="M7 2.5a1 1 0 0 1 1 1V5h8V3.5a1 1 0 1 1 2 0V5h.5A2.5 2.5 0 0 1 21 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-11A2.5 2.5 0 0 1 5.5 5H6V3.5a1 1 0 0 1 1-1zM5 10v8.5a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5V10z${rr(7, 12, 10, 2, 1)}${rr(7, 15.5, 6, 2, 1)}"/>`,
+  ncd: `<path fill-rule="evenodd" d="M12 2.2l8 3v6.3c0 4.9-3.3 8.6-8 10.3-4.700-1.700-8-5.400-8-10.300V5.200z${circ(9.200, 9, 1.700)}${circ(14.800, 14.400, 1.700)}M13.900 7.300l1.700 1.100-5.500 7.800-1.700-1.100z"/>`,
   bos: `<path fill-rule="evenodd" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z${circ(12, 10.4, 2.6)}${rr(7.4, 15, 9.2, 1.7, .85)}${rr(7.4, 18.1, 5.6, 1.7, .85)}"/>`,
   onepdf: `<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 8.6V19a2 2 0 0 1-2 2H9"/></g><path fill-rule="evenodd" d="M6.5 2.4h6.4l4.6 4.6v10.4a1.9 1.9 0 0 1-1.9 1.9H6.5a1.9 1.9 0 0 1-1.9-1.9V4.3a1.9 1.9 0 0 1 1.9-1.9z${rr(7.4, 10.2, 7.8, 1.6, .8)}${rr(7.4, 13.4, 7.8, 1.6, .8)}${rr(7.4, 6.8, 3.4, 1.6, .8)}"/>`,
   sacalc: `<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></g>`
@@ -317,7 +319,7 @@ const QUICK_KEY = "hub.quick";
 /* Foto Wan berpeluk tubuh meluncur masuk: bila SA Hub dibuka, tekan tab Tools, atau kembali ke Tools dari app (Wan 9 Dec 01:00). */
 let heroAnim = true;
 const SECTIONS = [
-  { id: "sales", name: "Sales & Customer", icon: "carf", tools: ["followup", "loan", "loanscreen", "wachat", "loanbal", "vso", "breakdown", "pricelist"] },
+  { id: "sales", name: "Sales & Customer", icon: "carf", tools: ["followup", "loan", "loanscreen", "wachat", "loanbal", "ncd", "vso", "breakdown", "pricelist"] },
   { id: "docs", name: "Documents & Admin", icon: "folderf", tools: ["ehak", "bankref", "sacalc", "bos", "onepdf"] }
 ];
 function quickIds() {
