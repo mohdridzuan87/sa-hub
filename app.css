@@ -384,6 +384,16 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 }
 .tl-it:has(.pin) .chev,.tl-qc:has(.pin) .chev{visibility:hidden}
 
+/* Susun kad dalam mode Edit (Wan 15 Dis 2026) */
+[data-zone] [data-pin]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+[data-zone] [data-pin].dragging{opacity:.35;outline:2px dashed var(--blue);outline-offset:-3px;transform:none}
+[data-zone] .empty{grid-column:1/-1;margin:0;padding:18px 12px;text-align:center;font-size:14px}
+[data-zone]:has(button) .empty{display:none}
+.drag-ghost{position:fixed;left:0;top:0;z-index:1000;pointer-events:none;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:18px;background:#fff;color:#111;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.drag-ghost .gi{width:44px;height:44px;border-radius:12px}
+body.drag-on{cursor:grabbing;-webkit-user-select:none;user-select:none}
+.tl-reset{color:var(--blue);font:inherit;font-weight:600;padding:0 2px}
+
 /* ===== Today gaya sama dengan Tools (Wan 9 Dec 01:15) ===== */
 .tl-eyebrow{position:relative;z-index:1;margin:14px 0 -8px;font-size:13px;font-weight:600;color:#86868b;text-transform:uppercase;letter-spacing:.04em}
 .tl-hero:has(.tl-eyebrow) .tl-title{font-size:28px}

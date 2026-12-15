@@ -361,14 +361,15 @@ function viewTools() {
   const q = S.q.toLowerCase(), hit = id => { const t = tool(id); return !q || (t.name + " " + (TNAME[id] || "") + " " + t.sub).toLowerCase().includes(q); };
   const quick = quickIds();
   const qa = quick.filter(hit);
-  const secs = SECTIONS.map(s => ({ ...s, ids: s.tools.filter(id => !quick.includes(id) && hit(id)) })).filter(s => s.ids.length);
+  const lay = sectionLayout(), edit = S.edit && !S.q; // mode Edit: bahagian kosong pun dipapar supaya boleh diseret masuk
+  const secs = SECTIONS.map(s => ({ ...s, ids: lay[s.id].filter(id => !quick.includes(id) && hit(id)) })).filter(s => s.ids.length || edit);
   return hubHero(`<span class="ph">Wan Jasni</span><span class="wd">Tools</span>`,
       `<span class="ph">Productivity Hub</span><span class="wd">Wan Jasni Productivity Hub</span>`, "") + `
     <label class="search tl-search">${ic("search")}<input id="q" type="search" placeholder="Search tools, e.g. loan calculator, VSO order…" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"></label>
-    ${qa.length || S.edit ? `<div class="tl-h"><h2>${ic("layers", "hi")}Quick Access</h2><button class="tl-edit" data-qedit>${S.edit ? "Done" : ic("pencil", "pen") + "Edit"}</button></div>
-    ${S.edit ? `<p class="tl-hint">Tap a tool to add it to Quick Access (+) or take it out (−).</p>` : ""}
-    <div class="tl-quick">${qa.map(id => tlItem(tool(id), "tl-qc", quick)).join("") || `<p class="empty">Nothing pinned yet. Tap a tool with + below.</p>`}</div>` : ""}
-    ${secs.map(s => `<div class="tl-h"><h2>${ic(s.icon, "hi")}${s.name}</h2></div><div class="tl-list">${s.ids.map(id => tlItem(tool(id), "tl-it", quick)).join("")}</div>`).join("")}
+    ${qa.length || !S.q ? `<div class="tl-h"><h2>${ic("layers", "hi")}Quick Access</h2><button class="tl-edit" data-qedit>${S.edit ? "Done" : ic("pencil", "pen") + "Edit"}</button></div>
+    ${S.edit ? `<p class="tl-hint">Hold a tool and drag to move it, also between sections. Tap for Quick Access (+ / −). <button class="tl-reset" data-reset>Reset order</button></p>` : ""}
+    <div class="tl-quick" data-zone="quick">${qa.map(id => tlItem(tool(id), "tl-qc", quick)).join("")}<p class="empty">Nothing pinned yet. Tap Edit to add tools.</p></div>` : ""}
+    ${secs.map(s => `<div class="tl-h"><h2>${ic(s.icon, "hi")}${s.name}</h2></div><div class="tl-list" data-zone="${s.id}">${s.ids.map(id => tlItem(tool(id), "tl-it", quick)).join("")}${edit ? `<p class="empty">Drag a tool here.</p>` : ""}</div>`).join("")}
     ${!qa.length && !secs.length ? `<p class="empty">Nothing matches “${esc(S.q)}”.</p>` : ""}`;
 }
 function viewModels() {
@@ -446,7 +447,107 @@ function renderDetail() {
     $("detailBody").scrollTop = 0;
   }
 }
+/* ---------- Susunan kad (Wan 15 Dis 2026) ----------
+   Dalam mode Edit: tekan lama dan seret (tetikus: terus seret) untuk susun semula atau pindah antara
+   Quick Access, Sales & Customer dan Documents & Admin. Disimpan dalam hub.layout + hub.quick (ikut backup). */
+const LAYOUT_KEY = "hub.layout";
+// Susunan tersimpan digabung dengan senarai asal: alat baharu masuk bahagian asalnya, id lama dibuang, tiada pendua.
+function sectionLayout() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(LAYOUT_KEY)); } catch (e) {}
+  const seen = new Set(), out = {};
+  SECTIONS.forEach(s => {
+    const list = saved && Array.isArray(saved[s.id]) ? saved[s.id] : [];
+    out[s.id] = list.filter(id => tool(id) && !seen.has(id) && seen.add(id));
+  });
+  SECTIONS.forEach(s => s.tools.forEach(id => { if (!seen.has(id)) { seen.add(id); out[s.id].push(id); } }));
+  return out;
+}
+const Drag = (() => {
+  let d = null, droppedAt = 0;
+  const place = () => { d.ghost.style.transform = `translate(${d.x - 32}px, ${d.y - 36}px)`; };
+  function over() {
+    const hit = document.elementFromPoint(d.x, d.y), zone = hit && hit.closest("[data-zone]");
+    if (!zone) return;
+    const item = hit.closest("[data-pin]");
+    if (item === d.el) return;
+    if (item) {
+      const rc = item.getBoundingClientRect();
+      const after = item.parentNode === d.el.parentNode
+        ? !!(d.el.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING)
+        : d.y > rc.top + rc.height / 2;
+      zone.insertBefore(d.el, after ? item.nextSibling : item);
+    } else if (!zone.contains(d.el)) zone.appendChild(d.el);
+    else return;
+    const quick = zone.dataset.zone === "quick";
+    d.el.classList.toggle("tl-qc", quick); d.el.classList.toggle("tl-it", !quick);
+  }
+  // Seret ke tepi atas/bawah: skrol senarai supaya bahagian di bawah boleh dicapai pada telefon.
+  function autoScroll() {
+    const ms = $("masterScroll"), rc = ms.getBoundingClientRect(), before = ms.scrollTop;
+    if (d.y < rc.top + 70) ms.scrollTop -= 9;
+    else if (d.y > Math.min(rc.bottom, innerHeight) - 110) ms.scrollTop += 9;
+    if (ms.scrollTop !== before) over();
+    d.raf = requestAnimationFrame(autoScroll);
+  }
+  function start() {
+    const t = tool(d.el.dataset.pin);
+    d.on = true;
+    d.ghost = document.createElement("div"); d.ghost.className = "drag-ghost"; d.ghost.style.setProperty("--c", t.color);
+    d.ghost.innerHTML = gico(t) + `<span>${TNAME[t.id] || t.name}</span>`;
+    document.body.appendChild(d.ghost);
+    d.el.classList.add("dragging"); document.body.classList.add("drag-on");
+    if (navigator.vibrate) navigator.vibrate(15);
+    place(); d.raf = requestAnimationFrame(autoScroll);
+  }
+  function store() {
+    const ms = $("masterScroll"), ids = z => [...ms.querySelectorAll(`[data-zone="${z}"] [data-pin]`)].map(e => e.dataset.pin);
+    const quick = ids("quick"), old = sectionLayout(), shown = new Set(SECTIONS.flatMap(s => ids(s.id))), next = {};
+    SECTIONS.forEach(s => {
+      const list = ids(s.id);
+      // Alat yang dipin tetap ingat bahagian dan tempatnya, supaya balik ke situ bila dinyahpin.
+      old[s.id].forEach((id, i) => { if (quick.includes(id) && !shown.has(id)) list.splice(Math.min(i, list.length), 0, id); });
+      next[s.id] = list;
+    });
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify(next));
+    localStorage.setItem(QUICK_KEY, JSON.stringify(quick));
+    if (window.HubAccount) HubAccount.changed();
+  }
+  function end(commit) {
+    if (!d) return;
+    const was = d; clearTimeout(was.timer);
+    if (!was.on) { d = null; return; }
+    cancelAnimationFrame(was.raf); was.ghost.remove(); document.body.classList.remove("drag-on");
+    if (commit) store();
+    d = null; droppedAt = Date.now(); renderMaster();
+  }
+  addEventListener("pointerdown", e => {
+    if (!S.edit || S.q || d || e.button > 0) return;
+    const el = e.target.closest && e.target.closest("#masterScroll [data-zone] [data-pin]");
+    if (!el) return;
+    d = { el, id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, mouse: e.pointerType === "mouse" };
+    if (!d.mouse) d.timer = setTimeout(start, 220);
+  });
+  addEventListener("pointermove", e => {
+    if (!d || e.pointerId !== d.id) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (!d.on) {
+      if (Math.hypot(d.x - d.sx, d.y - d.sy) < (d.mouse ? 5 : 10)) return;
+      if (!d.mouse) return end(false); // jari bergerak sebelum tekan lama: itu skrol
+      start();
+    }
+    place(); over();
+  });
+  addEventListener("pointerup", e => { if (d && e.pointerId === d.id) end(true); });
+  addEventListener("pointercancel", e => { if (d && e.pointerId === d.id) end(false); });
+  addEventListener("touchmove", e => { if (d && d.on && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener("contextmenu", e => { if (S.edit && e.target.closest("[data-pin]")) e.preventDefault(); });
+  // Lepas seret, "klik" yang menyusul tidak boleh pin/nyahpin.
+  document.addEventListener("click", e => { if (Date.now() - droppedAt < 300) { e.stopPropagation(); e.preventDefault(); } }, true);
+  return { get on() { return !!(d && d.on); } };
+})();
 function renderMaster() {
+  if (Drag.on) return; // jangan bina semula senarai di tengah seretan
   const v = { today: viewToday, customers: viewCustomers, tools: viewTools, models: viewModels }[S.tab] || viewToday;
   const focused = document.activeElement && document.activeElement.id === "q", pos = focused ? document.activeElement.selectionStart : 0;
   $("masterScroll").innerHTML = v();
@@ -508,11 +609,16 @@ document.addEventListener("click", e => {
   if (sh) { const t = tool(sh.dataset.share); navigator.share({ title: t.name, url: BASE + t.path }).catch(() => {}); return; }
 }, true);
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-tab],[data-tool],[data-cust],[data-filter],[data-chip],[data-back],[data-reload],[data-qedit],[data-pin],[data-acct]");
+  const el = e.target.closest("[data-tab],[data-tool],[data-cust],[data-filter],[data-chip],[data-back],[data-reload],[data-qedit],[data-reset],[data-pin],[data-acct]");
   if (!el) return;
   const d = el.dataset;
   if (el.matches("[data-acct]")) return HubAccount.open();
   if (d.qedit !== undefined) { S.edit = !S.edit; return renderMaster(); }
+  if (d.reset !== undefined) {
+    localStorage.removeItem(LAYOUT_KEY); localStorage.removeItem(QUICK_KEY);
+    if (window.HubAccount) HubAccount.changed();
+    return renderMaster();
+  }
   if (d.pin) return togglePin(d.pin);
   if (d.back !== undefined) return back();
   if (d.reload) { const f = frames[d.reload]; if (f) f.src = f.src; return; }
@@ -561,5 +667,5 @@ const SwipeNav = {
     }, { passive: true });
   }
 };
-SwipeNav.init({ order: () => TABS.map(t => t.id), current: () => S.tab, go: setTab, enabled: e => (wide.matches ? !!(e.target.closest && e.target.closest('#master')) : !S.stack.length) && !document.querySelector('[role="dialog"]:not([hidden]),.modal:not([hidden]),.sheet:not([hidden]),.lock:not([hidden])') });
+SwipeNav.init({ order: () => TABS.map(t => t.id), current: () => S.tab, go: setTab, enabled: e => !S.edit && (wide.matches ? !!(e.target.closest && e.target.closest('#master')) : !S.stack.length) && !document.querySelector('[role="dialog"]:not([hidden]),.modal:not([hidden]),.sheet:not([hidden]),.lock:not([hidden])') });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
