@@ -41,8 +41,9 @@
   .btn{font:inherit;font-size:17px;font-weight:600;border:0;border-radius:980px;min-height:52px;padding:0 22px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none}
   .btn.wa{background:var(--green);color:#fff}.btn.ghost{background:#e8e8ed;color:var(--ink)}
   .btn:disabled{opacity:.4}
-  .btn.clear{background:transparent;color:#e30000;min-height:44px}
-  .btn.clear.sure{background:#e30000;color:#fff}
+  .lrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}.lrow label{margin:0;min-width:0}
+  .clear{flex:none;font:inherit;font-size:14px;font-weight:600;border:0;border-radius:980px;background:#f5f5f7;color:#e30000;min-height:34px;padding:0 14px;cursor:pointer}
+  .clear.sure{background:#e30000;color:#fff}
   .btn svg{width:21px;height:21px}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .poster{background:#fff;border-radius:22px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -60,7 +61,10 @@
   <div class="grid">
     <div class="card">
       <div class="f">
-        <label for="fu">Fill from Follow Up Customer</label>
+        <div class="lrow">
+          <label for="fu">Fill from Follow Up Customer</label>
+          <button type="button" class="clear" id="clear">Clear all</button>
+        </div>
         <select id="fu"></select>
       </div>
       <div class="f">
@@ -147,7 +151,6 @@
           <button class="btn ghost" id="save">Save image</button>
           <button class="btn ghost" id="text">Send as text</button>
         </div>
-        <button class="btn clear" id="clear">Clear all</button>
       </div>
     </div>
 
@@ -260,11 +263,13 @@ function draw(r) {
 
   // hero
   card(282, 270);
-  line(r.basic ? (r.est ? t.total : t.totalF) : t.now, ix, 340, "#6e6e73", 30, 600);
+  // tanpa premium: peratus sahaja, tiada ayat di bawahnya (Wan 15 Dis 2026), jadi diletak di tengah kad
+  const drop = r.basic ? 0 : 30;
+  line(r.basic ? (r.est ? t.total : t.totalF) : t.now, ix, 340 + drop, "#6e6e73", 30, 600);
   const big = r.basic ? rm(r.total) : pc(r.rate);
   fit(c, big, iw, 120, 700);
-  c.fillStyle = grad(c, ix, ix + c.measureText(big).width); c.fillText(big, ix - 4, 455);
-  line(r.basic ? (r.rate ? t.save(rm(r.disc), pc(r.rate)) : t.none) : (r.max ? t.atMax(pc(r.rate)) : t.nextUp(pc(r.next))), ix, 518, "#1d1d1f", 38, 600);
+  c.fillStyle = grad(c, ix, ix + c.measureText(big).width); c.fillText(big, ix - 4, 455 + drop);
+  if (r.basic) line(r.rate ? t.save(rm(r.disc), pc(r.rate)) : t.none, ix, 518, "#1d1d1f", 38, 600);
 
   // tangga NCD: palang semasa berwarna penuh, palang tahun depan bergaris
   card(570, 200);
@@ -298,7 +303,7 @@ function draw(r) {
 
   // kaki
   if (r.basic && r.est) line(t.info(rm(r.sum), CCN[r.band], t.region[S.reg]), P, 1284, "#86868b", 22, 400, W - 2 * P);
-  line(r.est ? t.f1 : t.f1F, P, 1310, "#86868b", 22, 400, W - 2 * P);
+  if (r.est || r.basic) line(r.est ? t.f1 : t.f1F, P, 1310, "#86868b", 22, 400, W - 2 * P);
   line(r.basic && r.est ? t.f2est : t.f2, P, 1336, "#86868b", 22, 400, W - 2 * P);
 }
 
@@ -334,7 +339,7 @@ function fillFu() {
   FU = (db && Array.isArray(db.customers) ? db.customers : []).filter(c => c && !c.deleted && c.name)
     .sort((a, b) => String(a.name).localeCompare(String(b.name)));
   const sel = $("fu"), carOf = c => [c.model, c.variant].filter(Boolean).join(" ");
-  sel.replaceChildren(new Option(FU.length ? "Choose a customer…" : "No Follow Up Customer list on this device", ""),
+  sel.replaceChildren(new Option(FU.length ? "Choose a customer…" : "No customer list on this device", ""),
     ...FU.map((c, i) => new Option(carOf(c) ? `${c.name} · ${carOf(c)}` : c.name, i)));
   sel.disabled = !FU.length;
 }
@@ -376,7 +381,7 @@ const summary = () => {
       r.ws ? `${t.ws(r.wsCover)}: ${rm(r.ws)}` : null, r.sp ? `${t.sp}: ${rm(r.sp)}` : null, r.add ? `${t.add}: ${rm(r.add)}` : null,
       `${t.sst}: ${rm(r.sst)}`, `${t.stamp}: ${rm(STAMP)}`,
       r.est ? t.info(rm(r.sum), CCN[r.band], t.region[S.reg]) : null] : [`${t.now}: *${pc(r.rate)}*`]),
-    r.max ? t.atMax(pc(r.rate)) : t.nextUp(pc(r.next)), t.claim, ``, r.est ? t.wNote(dlong(r.date)) : `_${t.asof(dlong(r.date))}. ${t.f1F}_`
+    r.max ? t.atMax(pc(r.rate)) : t.nextUp(pc(r.next)), t.claim, ``, r.est ? t.wNote(dlong(r.date)) : `_${t.asof(dlong(r.date))}.${r.basic ? " " + t.f1F : ""}_`
   ].filter(x => x !== null).join("\n");
 };
 async function download() {
