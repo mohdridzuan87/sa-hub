@@ -101,7 +101,6 @@ const TOOLS = [
   { id: "sacalc", name: "SA & Broker Comm Claim", sub: "Commission claim form", path: "sa-calculation-form/", group: "paper", color: "#ff8a00", icon: "clip" },
   { id: "bos", name: "Bill Of Sale (Dummy)", sub: "Bill of sale, Google sync", path: "bill-of-sale/", group: "paper", color: "#ff8a1f", icon: "doc" },
   { id: "onepdf", name: "1 Pdf", sub: "I.C, payslip and statements in one PDF, ready for WhatsApp", path: "sa-hub/one-pdf/", group: "paper", color: "#f04438", icon: "layers" },
-  { id: "usedcar", name: "Used Car Value", sub: "Resale and trade-in estimate for a used car", path: "sa-hub/used-car-value/", group: "paper", color: "#14a39a", icon: "car" },
   { id: "followup", name: "Follow Up Cust", sub: "Customers, status and reminders", path: "Follow-Up-Customer/", group: "cust", color: "#a64ee8", icon: "bell" }
 ];
 const GROUPS = [["cust", "Customers"], ["sell", "Sell"], ["paper", "Paperwork"]];
@@ -122,7 +121,6 @@ const GLYPH = {
   loanbal: `<path fill-rule="evenodd" d="M7 2.5a1 1 0 0 1 1 1V5h8V3.5a1 1 0 1 1 2 0V5h.5A2.5 2.5 0 0 1 21 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-11A2.5 2.5 0 0 1 5.5 5H6V3.5a1 1 0 0 1 1-1zM5 10v8.5a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5V10z${rr(7, 12, 10, 2, 1)}${rr(7, 15.5, 6, 2, 1)}"/>`,
   ncd: `<path fill-rule="evenodd" d="M12 2.2l8 3v6.3c0 4.9-3.3 8.6-8 10.3-4.700-1.700-8-5.400-8-10.300V5.200z${circ(9.200, 9, 1.700)}${circ(14.800, 14.400, 1.700)}M13.900 7.300l1.700 1.100-5.500 7.800-1.700-1.100z"/>`,
   bos: `<path fill-rule="evenodd" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z${circ(12, 10.4, 2.6)}${rr(7.4, 15, 9.2, 1.7, .85)}${rr(7.4, 18.1, 5.6, 1.7, .85)}"/>`,
-  usedcar: `<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2.2a6.8 6.8 0 1 1 0 13.6 6.8 6.8 0 0 1 0-13.6z"/><path d="M11 12.8l4.4-4.6 1.1 1-4.2 4.9a1.4 1.4 0 1 1-1.3-1.3z"/>`,
   onepdf: `<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 8.6V19a2 2 0 0 1-2 2H9"/></g><path fill-rule="evenodd" d="M6.5 2.4h6.4l4.6 4.6v10.4a1.9 1.9 0 0 1-1.9 1.9H6.5a1.9 1.9 0 0 1-1.9-1.9V4.3a1.9 1.9 0 0 1 1.9-1.9z${rr(7.4, 10.2, 7.8, 1.6, .8)}${rr(7.4, 13.4, 7.8, 1.6, .8)}${rr(7.4, 6.8, 3.4, 1.6, .8)}"/>`,
   sacalc: `<g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></g>`
 };
@@ -322,7 +320,7 @@ const QUICK_KEY = "hub.quick";
 let heroAnim = true;
 const SECTIONS = [
   { id: "sales", name: "Sales & Customer", icon: "carf", tools: ["followup", "loan", "loanscreen", "wachat", "loanbal", "ncd", "vso", "breakdown", "pricelist"] },
-  { id: "docs", name: "Documents & Admin", icon: "folderf", tools: ["ehak", "bankref", "sacalc", "bos", "onepdf", "usedcar"] }
+  { id: "docs", name: "Documents & Admin", icon: "folderf", tools: ["ehak", "bankref", "sacalc", "bos", "onepdf"] }
 ];
 function quickIds() {
   let q = null;
