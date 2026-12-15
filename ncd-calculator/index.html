@@ -180,7 +180,8 @@ const WS_RATE = 0.15, SP_RATE = { none: 0, full: 0.005, lim: 0.0025 };
 
 // Teks poster + WhatsApp dalam 2 bahasa. Nama bulan kekal English (peraturan tetap Wan).
 const L = {
-  en: { app: "NCD Calculator", forX: n => `For ${n}`, cust: "Customer", car: "Car", title: "Your estimated insurance premium.", title0: "Your No Claim Discount.", asof: d => `As of ${d}`,
+  en: { app: "NCD Calculator", titleF: "Your insurance premium.", totalF: "Total premium to pay", totF: "Total to pay", wTitleF: "Insurance Premium",
+    f1F: "Premium as per the insurer's quotation.", fnameF: "Insurance-Premium", forX: n => `For ${n}`, cust: "Customer", car: "Car", title: "Your estimated insurance premium.", title0: "Your No Claim Discount.", asof: d => `As of ${d}`,
     veh: { car: "Private car", moto: "Motorcycle", com: "Commercial vehicle" },
     total: "Estimated total premium", save: (a, p) => `You save ${a} with ${p} NCD`, none: "No NCD discount for this renewal", now: "NCD for this renewal",
     nextUp: p => `Next year ${p} if no claim`, atMax: p => `Stays at ${p} if no claim`, claim: "After a claim: 0%", ladder: "NCD scale",
@@ -190,7 +191,8 @@ const L = {
     f1: "Estimate only, not the exact amount. Actual premium follows the insurer's quotation.",
     f2est: "Basic premium follows the old Motor Tariff. Insurers now set their own prices.", f2: "NCD follows the standard scale used by Malaysian insurers.",
     wTitle: "Insurance Premium (Estimate)", wTitle0: "No Claim Discount (NCD)", wNote: d => `_As of ${d}. Estimate only, not the exact amount. Actual premium follows the insurer's quotation._` },
-  ms: { app: "Kiraan NCD", forX: n => `Untuk ${n}`, cust: "Pelanggan", car: "Kereta", title: "Anggaran premium insurans anda.", title0: "Diskaun tanpa tuntutan anda (NCD).", asof: d => `Setakat ${d}`,
+  ms: { app: "Kiraan NCD", titleF: "Premium insurans anda.", totalF: "Jumlah premium perlu dibayar", totF: "Jumlah perlu dibayar", wTitleF: "Premium Insurans",
+    f1F: "Premium mengikut quotation syarikat insurans.", fnameF: "Premium-Insurans", forX: n => `Untuk ${n}`, cust: "Pelanggan", car: "Kereta", title: "Anggaran premium insurans anda.", title0: "Diskaun tanpa tuntutan anda (NCD).", asof: d => `Setakat ${d}`,
     veh: { car: "Kereta persendirian", moto: "Motosikal", com: "Kenderaan komersial" },
     total: "Anggaran jumlah premium", save: (a, p) => `Anda jimat ${a} dengan NCD ${p}`, none: "Tiada diskaun NCD untuk pembaharuan ini", now: "NCD untuk pembaharuan ini",
     nextUp: p => `Tahun depan ${p} jika tiada tuntutan`, atMax: p => `Kekal ${p} jika tiada tuntutan`, claim: "Jika ada tuntutan: 0%", ladder: "Tangga NCD",
@@ -250,7 +252,7 @@ function draw(r) {
   const by = $("by").value.trim(), plate = $("plate").value.trim();
   line(`${t.app} · ${t.asof(dlong(r.date))}`, P, 118, "#6e6e73", 30, 600, by ? 540 : W - 2 * P);
   if (by) line(by, W - P, 118, "#1d1d1f", 24, 600, 360, "right");
-  const title = r.basic ? t.title : t.title0;
+  const title = r.basic ? (r.est ? t.title : t.titleF) : t.title0;
   line(title, P, 200, "#1d1d1f", 74, 700, W - 2 * P);
   const cust = $("cust").value.trim(), car = $("car").value.trim();
   const who = [cust && t.forX(cust), car, plate].filter(Boolean).join(" · ");
@@ -258,7 +260,7 @@ function draw(r) {
 
   // hero
   card(282, 270);
-  line(r.basic ? t.total : t.now, ix, 340, "#6e6e73", 30, 600);
+  line(r.basic ? (r.est ? t.total : t.totalF) : t.now, ix, 340, "#6e6e73", 30, 600);
   const big = r.basic ? rm(r.total) : pc(r.rate);
   fit(c, big, iw, 120, 700);
   c.fillStyle = grad(c, ix, ix + c.measureText(big).width); c.fillText(big, ix - 4, 455);
@@ -282,7 +284,7 @@ function draw(r) {
   const rows = r.basic
     ? [[t.basic, rm(r.basic)], [t.disc(pc(r.rate)), "− " + rm(r.disc)], [t.after, rm(r.after), true],
        ...(r.ws ? [[t.ws(r.wsCover), rm(r.ws)]] : []), ...(r.sp ? [[t.sp, rm(r.sp)]] : []), ...(r.add ? [[t.add, rm(r.add)]] : []),
-       [t.sst, rm(r.sst)], [t.stamp, rm(STAMP)], [t.tot, rm(r.total), true]]
+       [t.sst, rm(r.sst)], [t.stamp, rm(STAMP)], [r.est ? t.tot : t.totF, rm(r.total), true]]
     : r.scale.map((v, i) => [i === n - 1 ? t.yearMax(i) : t.year(i), pc(v), i === r.step]);
   const rh = Math.min(56, 438 / rows.length);
   let y = 788 + (466 - rh * rows.length) / 2;
@@ -296,7 +298,7 @@ function draw(r) {
 
   // kaki
   if (r.basic && r.est) line(t.info(rm(r.sum), CCN[r.band], t.region[S.reg]), P, 1284, "#86868b", 22, 400, W - 2 * P);
-  line(t.f1, P, 1310, "#86868b", 22, 400, W - 2 * P);
+  line(r.est ? t.f1 : t.f1F, P, 1310, "#86868b", 22, 400, W - 2 * P);
   line(r.basic && r.est ? t.f2est : t.f2, P, 1336, "#86868b", 22, 400, W - 2 * P);
 }
 
@@ -363,18 +365,18 @@ run();
 
 const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2200); };
 const blob = () => new Promise(res => $("cv").toBlob(res, "image/png"));
-const fname = () => `${lang === "ms" ? "Kiraan-NCD" : "NCD-Estimate"}-${iso(R.date)}.png`;
+const fname = () => `${R.basic && !R.est ? T().fnameF : lang === "ms" ? "Kiraan-NCD" : "NCD-Estimate"}-${iso(R.date)}.png`;
 const summary = () => {
   const t = T(), p = $("plate").value.trim(), r = R;
-  return [`*${r.basic ? t.wTitle : t.wTitle0}*${p ? " (" + p + ")" : ""}`,
+  return [`*${r.basic ? (r.est ? t.wTitle : t.wTitleF) : t.wTitle0}*${p ? " (" + p + ")" : ""}`,
     $("cust").value.trim() ? `${t.cust}: ${$("cust").value.trim()}` : null,
     $("car").value.trim() ? `${t.car}: ${$("car").value.trim()}` : null, t.veh[S.veh], ``,
-    ...(r.basic ? [`${t.total}: *${rm(r.total)}*`, r.rate ? t.save(rm(r.disc), pc(r.rate)) : t.none, ``,
+    ...(r.basic ? [`${r.est ? t.total : t.totalF}: *${rm(r.total)}*`, r.rate ? t.save(rm(r.disc), pc(r.rate)) : t.none, ``,
       `${t.basic}: ${rm(r.basic)}`, `${t.disc(pc(r.rate))}: -${rm(r.disc)}`, `${t.after}: ${rm(r.after)}`,
       r.ws ? `${t.ws(r.wsCover)}: ${rm(r.ws)}` : null, r.sp ? `${t.sp}: ${rm(r.sp)}` : null, r.add ? `${t.add}: ${rm(r.add)}` : null,
       `${t.sst}: ${rm(r.sst)}`, `${t.stamp}: ${rm(STAMP)}`,
       r.est ? t.info(rm(r.sum), CCN[r.band], t.region[S.reg]) : null] : [`${t.now}: *${pc(r.rate)}*`]),
-    r.max ? t.atMax(pc(r.rate)) : t.nextUp(pc(r.next)), t.claim, ``, t.wNote(dlong(r.date))
+    r.max ? t.atMax(pc(r.rate)) : t.nextUp(pc(r.next)), t.claim, ``, r.est ? t.wNote(dlong(r.date)) : `_${t.asof(dlong(r.date))}. ${t.f1F}_`
   ].filter(x => x !== null).join("\n");
 };
 async function download() {
