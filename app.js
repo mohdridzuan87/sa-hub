@@ -98,7 +98,7 @@ const TOOLS = [
   { id: "bankref", name: "Bank Reference Form", sub: "Required information for the bank", path: "maklumat-pelanggan/", group: "paper", color: "#7c4dff", icon: "id", share: true },
   { id: "vso", name: "VSO Order", sub: "Vehicle sales order", path: "vso-order/", group: "paper", color: "#0a7cff", icon: "doc" },
   { id: "ehak", name: "Request e-Hak Letter", sub: "Letter to the bank for e-Hakmilik", path: "e-Hak/", group: "paper", color: "#f0a020", icon: "seal" },
-  { id: "sacalc", name: "SA & Broker Comm Claim", sub: "Commission claim form", path: "sa-calculation-form/", group: "paper", color: "#ff8a00", icon: "clip" },
+  { id: "sacalc", name: "Broker Claim", sub: "Commission claim form", path: "sa-calculation-form/", group: "paper", color: "#ff8a00", icon: "clip" },
   { id: "bos", name: "Bill Of Sale (Dummy)", sub: "Bill of sale, Google sync", path: "bill-of-sale/", group: "paper", color: "#ff8a1f", icon: "doc" },
   { id: "onepdf", name: "1 Pdf", sub: "I.C, payslip and statements in one PDF, ready for WhatsApp", path: "sa-hub/one-pdf/", group: "paper", color: "#f04438", icon: "layers" },
   { id: "followup", name: "Follow Up Cust", sub: "Customers, status and reminders", path: "Follow-Up-Customer/", group: "cust", color: "#a64ee8", icon: "bell" }
