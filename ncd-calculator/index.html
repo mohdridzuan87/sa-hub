@@ -281,7 +281,6 @@ function draw(r) {
     if (i === r.step + 1) { c.strokeStyle = "#7a3cf0"; c.lineWidth = 3; c.setLineDash([9, 7]); rr(c, x + 1.5, y + 1.5, bw - 3, h - 3, 11); c.stroke(); c.setLineDash([]); }
     line(pc(v), x + bw / 2, y - 12, i === r.step ? "#1d1d1f" : "#6e6e73", 26, i === r.step ? 700 : 400, bw, "center");
   });
-  line(r.max ? t.atMax(pc(r.rate)) : t.nextUp(pc(r.next)), ix, 750, "#1d1d1f", 24, 600, iw / 2 + 40);
   line(t.claim, ix + iw, 750, "#6e6e73", 24, 400, iw / 2 - 60, "right");
 
   // pecahan premium, atau jadual tangga NCD bila tiada premium
