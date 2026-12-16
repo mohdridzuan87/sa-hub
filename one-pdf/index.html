@@ -129,7 +129,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <p class="eyebrow">SA Hub</p>
+    <p class="eyebrow">Wan Jasni Hub</p>
     <button class="pill" id="draftsBtn" type="button">Drafts <b id="draftsN">0</b></button>
   </div>
   <h1>1 Pdf.</h1>
@@ -865,7 +865,7 @@ async function buildPdf(items) {
       out.addPage([W, H]).drawImage(img, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
     }
   }
-  out.setTitle(curName() || "Documents"); out.setProducer("SA Hub 1 Pdf"); out.setCreator("SA Hub"); out.setCreationDate(new Date());
+  out.setTitle(curName() || "Documents"); out.setProducer("Wan Jasni Hub 1 Pdf"); out.setCreator("Wan Jasni Hub"); out.setCreationDate(new Date());
   return out.save();
 }
 async function getPdf() {

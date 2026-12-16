@@ -259,7 +259,7 @@ function toolRow(t) {
   const sel = S.stack.length && S.stack[S.stack.length - 1].type === "tool" && S.stack[S.stack.length - 1].id === t.id ? " sel" : "";
   return `<button class="row${sel}" data-tool="${t.id}">${icoBox(t, true)}<span class="tx"><div class="nm">${t.name}</div><div class="sb">${t.sub}</div></span><span class="chev">${ic("right")}</span></button>`;
 }
-const notice = () => DEMO ? `<div class="notice">Demo customers for preview. Your Follow Up Cust list shows here once SA Hub is live on github.io.</div>` : "";
+const notice = () => DEMO ? `<div class="notice">Demo customers for preview. Your Follow Up Cust list shows here once Wan Jasni Hub is live on github.io.</div>` : "";
 const searchBox = ph => `<label class="search">${ic("search")}<input id="q" type="search" placeholder="${ph}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"></label>`;
 function matches(c, q) { q = q.toLowerCase(); return [c.name, c.phone, c.model, c.variant, c.colour].some(v => String(v || "").toLowerCase().includes(q)); }
 
@@ -420,7 +420,7 @@ function renderDetail() {
     det.classList.remove("tool");
     $("navbar").innerHTML = "";
     $("navbar").style.display = "none"; $("linkbar").hidden = true;
-    $("detailBody").innerHTML = `<div class="placeholder"><img src="icons/icon-192.png" alt=""><h3>SA Hub</h3><p>Choose a customer or a tool. It opens here, and your forms keep their place when you switch.</p></div>`;
+    $("detailBody").innerHTML = `<div class="placeholder"><img src="icons/icon-192.png" alt=""><h3>Wan Jasni Hub</h3><p>Choose a customer or a tool. It opens here, and your forms keep their place when you switch.</p></div>`;
     $("detailBody").style.display = "flex";
     return;
   }
@@ -560,7 +560,7 @@ function renderMaster() {
   tbEl.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
   GlassNav.sync(tbEl, "hub-tabs", ".tab.on");
   const counts = { customers: CUST.filter(active).length, tools: TOOLS.length };
-  $("sidebar").innerHTML = `<div class="brand"><img src="icons/icon-192.png" alt="">SA Hub</div>` +
+  $("sidebar").innerHTML = `<div class="brand"><img src="icons/icon-192.png" alt="">Wan Jasni Hub</div>` +
     TABS.map(t => `<button class="sb-item${t.id === S.tab ? " on" : ""}" data-tab="${t.id}">${ic(t.icon)}${t.name}<span class="ct">${counts[t.id] || ""}</span></button>`).join("") +
     (window.HubAccount && HubAccount.user() ? `<button class="sb-item sb-acct" data-acct><span class="sdot ${HubAccount.status()}"></span>Account and backup</button>` : "");
   fitTools();

@@ -1,6 +1,6 @@
 {
-  "name": "SA Hub",
-  "short_name": "SA Hub",
+  "name": "Wan Jasni Hub",
+  "short_name": "Wan Jasni Hub",
   "description": "All of Wan's sales advisor tools in one app.",
   "start_url": "./",
   "scope": "./",

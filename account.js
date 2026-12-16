@@ -87,7 +87,7 @@
       const email = await Drive.email();
       if (!email) throw new Error("Google didn't share your email. Try again.");
       const i = (CFG.allowed || []).indexOf(await sha(email));
-      if (i < 0) { Drive.forget(); throw new Error(`${email} doesn't have access to SA Hub. Ask Wan to add it.`); }
+      if (i < 0) { Drive.forget(); throw new Error(`${email} doesn't have access to Wan Jasni Hub. Ask Wan to add it.`); }
       localStorage.setItem(USER_KEY, JSON.stringify({ email, owner: i === 0, at: Date.now() }));
       unlock(); notify();
       backupNow(true);
@@ -106,7 +106,7 @@
   const GOOGLE_G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
   function lock() {
     const l = $("lock");
-    l.innerHTML = `<div class="lock-box"><img src="icons/icon-192.png" alt="" class="lock-icon"><h1>SA Hub</h1>
+    l.innerHTML = `<div class="lock-box"><img src="icons/icon-192.png" alt="" class="lock-icon"><h1>Wan Jasni Hub</h1>
       <p>A private app. Sign in with your Google account to continue.</p>
       <button class="gbtn" id="lockBtn">${GOOGLE_G}<span> Sign in with Google</span></button>
       <p class="lock-err" id="lockErr" role="alert"></p>
@@ -118,7 +118,7 @@
   }
   function unlock() { $("lock").hidden = true; $("lock").innerHTML = ""; }
   function signOut() {
-    if (!confirm("Sign out of SA Hub on this device? Your data stays on this phone and in Drive.")) return;
+    if (!confirm("Sign out of Wan Jasni Hub on this device? Your data stays on this phone and in Drive.")) return;
     if (window.Drive) Drive.forget();
     localStorage.removeItem(USER_KEY); B = {}; saveB(); close(); state = "off"; notify(); lock();
   }
@@ -175,7 +175,7 @@
     }
     if (el.dataset.restore) {
       if (!confirm("Restore this backup? It only adds data this device is missing.")) return;
-      try { const n = await restore(el.dataset.restore); alert(n ? `Restored ${n} item${n === 1 ? "" : "s"}. SA Hub will reload.` : "Nothing to add. This device already has all of it."); if (n) location.reload(); }
+      try { const n = await restore(el.dataset.restore); alert(n ? `Restored ${n} item${n === 1 ? "" : "s"}. Wan Jasni Hub will reload.` : "Nothing to add. This device already has all of it."); if (n) location.reload(); }
       catch (err) { sheetMsg = String(err.message || err); renderSheet(); }
     }
   });
