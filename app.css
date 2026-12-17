@@ -477,6 +477,11 @@ body.drag-on{cursor:grabbing;-webkit-user-select:none;user-select:none}
   .tl-fit[data-fit="1"] > *{--rp:6px;--gi:36px;--hm:13px;--qp:10px;--sh:44px;--tt:29px;--ts:19px}
   .tl-fit[data-fit="2"] > *{--rp:4px;--gi:34px;--hm:9px;--qp:8px;--sh:42px;--tt:27px;--ts:18px}
   .tl-fit[data-fit="3"] > *{--rp:2px;--gi:32px;--hm:6px;--qp:6px;--sh:40px;--tt:25px;--ts:17px}
+  .tl-fit.tl-tight > *{--rp:1px;--gi:30px;--hm:2px;--qp:4px;--sh:36px;--tt:23px;--ts:15px}
+  .tl-fit.tl-tight .tl-h{margin-bottom:3px}
+  .tl-fit.tl-tight .tl-h h2{font-size:17px}
+  .tl-fit.tl-tight .tl-it .gi{border-radius:9px}
+  .tl-fit.tl-tight .tl-bar{margin:6px 0 46px}
   .tl-fit .tl-hero{padding-bottom:14px}
   .tl-fit .tl-top{position:static;min-height:0}
   .tl-fit .tl-logo{height:26px}

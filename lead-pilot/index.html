@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lead Pilot</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Lead Pilot</h1>
+    <p>Tahu iklan mana patut dimatikan, dan mana patut ditambah bajet.</p>
+    <div class="actions">
+      <button class="btn" id="pick" type="button">Muat naik CSV</button>
+      <input id="file" type="file" accept=".csv,text/csv,text/tab-separated-values" hidden>
+      <button class="btn ghost" id="demo" type="button">Cuba data contoh</button>
+    </div>
+    <p class="note" id="drive" role="status"></p>
+    <div class="actions"><button class="btn ghost small" id="connect" type="button" hidden>Sambung Google Drive</button></div>
+    <p class="note" id="status" role="status"></p>
+  </header>
+
+  <section class="card" aria-labelledby="h-set">
+    <h2 id="h-set">Sasaran</h2>
+    <div class="fields">
+      <label>Kos per lead sasaran (RM)<input id="target" type="number" min="1" step="0.5" inputmode="decimal"></label>
+      <label>Bajet sehari (RM)<input id="daily" type="number" min="1" step="1" inputmode="decimal"></label>
+      <label>Gaji bersih minimum untuk Panas (RM)<input id="minSalary" type="number" min="1" step="100" inputmode="numeric"></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-code">
+    <h2 id="h-code">Kod iklan</h2>
+    <form id="codeform">
+      <div class="fields">
+        <label>Model<input id="model" type="text" list="models" required autocomplete="off" placeholder="Vios"></label>
+        <label>Nota iklan<input id="adnote" type="text" autocomplete="off" placeholder="video ansuran"></label>
+        <label>No. WhatsApp awak (pilihan)<input id="phone" type="tel" inputmode="tel" placeholder="012-345 6789"></label>
+      </div>
+      <datalist id="models">
+        <option value="Vios"><option value="Yaris"><option value="Yaris Cross"><option value="Corolla Cross">
+        <option value="Veloz"><option value="Innova Zenix"><option value="Fortuner"><option value="Hilux">
+      </datalist>
+      <div class="actions left"><button class="btn" type="submit">Jana kod</button></div>
+    </form>
+    <p class="note">Letak nama iklan dalam Ads Manager dan teks siap taip dalam tetapan mesej WhatsApp iklan itu. Bila lead masuk, kod dalam mesej tunjuk iklan mana yang bawa dia.</p>
+    <p class="note" id="codestatus" role="status"></p>
+    <div id="codes"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-lead">
+    <h2 id="h-lead">Saringan lead</h2>
+    <p class="note">Hantar soalan di WhatsApp, isi jawapan di sini. Lead terus diberi skor: Panas, Suam atau Sejuk.</p>
+    <details class="questions">
+      <summary>Soalan saringan</summary>
+      <p id="questions"></p>
+    </details>
+    <div class="actions left"><button class="btn ghost small" id="copyq" type="button">Salin soalan saringan</button></div>
+    <form id="leadform">
+      <div class="fields">
+        <label>Nama<input id="lname" type="text" required autocomplete="off"></label>
+        <label>No. telefon (pilihan)<input id="lphone" type="tel" inputmode="tel" autocomplete="off"></label>
+        <label>Kod iklan<select id="lcode"></select></label>
+        <label>Bila nak beli<select id="lwhen"><option value="">Belum tahu</option><option value="month">Bulan ni</option><option value="soon">1-3 bulan</option><option value="later">Lebih 3 bulan / tengok dulu</option></select></label>
+        <label>Kerja<select id="ljob"><option value="">Belum tahu</option><option value="tetap">Tetap, 6 bulan ke atas</option><option value="sendiri">Kontrak / sendiri, ada penyata</option><option value="baru">Belum cukup tempoh</option></select></label>
+        <label>Gaji bersih (RM)<input id="lsalary" type="number" min="0" step="100" inputmode="numeric"></label>
+        <label>CCRIS / CTOS<select id="lctos"><option value="">Belum tahu</option><option value="bersih">Bersih</option><option value="tunggakan">Ada tunggakan / tak pasti</option><option value="blacklist">Blacklist</option></select></label>
+        <label>Deposit / trade-in<select id="ldeposit"><option value="">Belum tahu</option><option value="ada">Ada</option><option value="tiada">Tiada</option></select></label>
+      </div>
+      <div class="actions left"><button class="btn" id="lsave" type="submit">Simpan lead</button><button class="btn ghost" id="lcancel" type="button" hidden>Batal</button></div>
+    </form>
+    <div class="chips" id="leadfilter" role="group" aria-label="Tapis lead"></div>
+    <div id="leads"></div>
+  </section>
+
+  <div id="report" hidden>
+    <section class="stats" aria-label="Ringkasan">
+      <div class="card"><span>Belanja</span><b id="s-spend"></b></div>
+      <div class="card"><span>Lead</span><b id="s-leads"></b></div>
+      <div class="card"><span>Kos per lead</span><b id="s-cpl"></b></div>
+      <div class="card"><span>Kos per booking</span><b id="s-cpb"></b></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-ads">
+      <h2 id="h-ads">Tindakan setiap iklan</h2>
+      <p class="note" id="wasted"></p>
+      <p class="note">Lead serius dan booking disimpan terkumpul bagi setiap iklan. Export CSV dari tarikh mula iklan supaya kos per booking tepat.</p>
+      <label class="pick">Tunjuk
+        <select id="adfilter"><option value="">Semua iklan</option><option value="stop">Matikan</option><option value="scale">Tambah bajet</option><option value="watch">Pantau</option><option value="keep">Kekalkan</option><option value="wait">Tunggu data</option></select>
+      </label>
+      <div id="ads"></div>
+      <button class="btn ghost" id="copy" type="button">Salin senarai tindakan</button>
+    </section>
+
+    <section class="card" aria-labelledby="h-plan">
+      <h2 id="h-plan">Agihan bajet esok</h2>
+      <ul id="plan"></ul>
+      <p class="note">Anggaran ikut prestasi tempoh CSV. Bajet ditetapkan pada ad set. Naikkan sedikit demi sedikit.</p>
+    </section>
+  </div>
+
+  <details class="card">
+    <summary>Cara dapatkan CSV</summary>
+    <ol>
+      <li>Buka Meta Ads Manager, pilih tab <b>Ads</b> dan julat tarikh.</li>
+      <li>Columns: tambah <b>Amount spent</b>, <b>Impressions</b>, <b>Link clicks</b>, <b>Messaging conversations started</b> (atau <b>Leads</b>), <b>Campaign name</b> dan <b>Ad set name</b>.</li>
+      <li>Export &rarr; Export table data &rarr; .csv, kemudian muat naik di sini.</li>
+    </ol>
+    <p class="note">Rekod disimpan dalam peranti ini dan Google Drive awak sendiri sahaja.</p>
+  </details>
+</main>
+<script src="../config.js"></script>
+<script src="../drive.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

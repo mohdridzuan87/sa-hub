@@ -90,6 +90,7 @@ const ic = (k, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidd
 const TOOLS = [
   { id: "loan", name: "Loan Calculator", sub: "Calculate monthly instalment", path: "toyota-loan-calculator/", group: "sell", color: "#0a84ff", icon: "calc" },
   { id: "loanscreen", name: "Loan Screening", sub: "Check approval chance from the customer's documents", path: "loan-screening/", group: "sell", color: "#2f6df6", icon: "check" },
+  { id: "leadpilot", name: "Lead Pilot", sub: "Ad results, lead screening and ad codes", path: "sa-hub/lead-pilot/", group: "sell", color: "#ff2d55", icon: "tag" },
   { id: "wachat", name: "Customer Lead To Whatsapp", sub: "Paste a phone number, open the chat", path: "sa-hub/wa-chat/", group: "sell", color: "#25d366", icon: "user" },
   { id: "loanbal", name: "Loan Balance", sub: "Remaining months and amount, poster for WhatsApp", path: "sa-hub/loan-balance/", group: "sell", color: "#30b0c7", icon: "calc" },
   { id: "ncd", name: "NCD Calculator", sub: "No Claim Discount and premium estimate, poster for WhatsApp", path: "sa-hub/ncd-calculator/", group: "sell", color: "#5856d6", icon: "calc" },
@@ -109,6 +110,7 @@ const tool = id => TOOLS.find(t => t.id === id);
 const rr = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 1 ${r} -${r}z`;
 const circ = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 -${2 * r} 0z`;
 const GLYPH = {
+  leadpilot: `<path fill-rule="evenodd" d="${circ(12, 12, 9.6)}${circ(12, 12, 6.6)}${circ(12, 12, 3.4)}"/>`,
   followup: `<path d="M12 2.4a1.5 1.5 0 0 1 1.5 1.5v.7a6.6 6.6 0 0 1 5.1 6.4v4.2l1.9 2.4v1.1h-17v-1.1l1.9-2.4V11a6.6 6.6 0 0 1 5.1-6.4v-.7A1.5 1.5 0 0 1 12 2.4zM9.4 20h5.2a2.6 2.6 0 0 1-5.2 0z"/>`,
   loan: `<path fill-rule="evenodd" d="${rr(5, 2, 14, 20, 3)}${rr(7.6, 4.6, 8.8, 4, 1)}${[12, 15.4, 18.8].map(y => [8.9, 12, 15.1].map(x => circ(x, y, 1.15)).join("")).join("")}"/>`,
   vso: `<path fill-rule="evenodd" d="M5 11l1.6-4.3A2 2 0 0 1 8.5 5.4h7a2 2 0 0 1 1.9 1.3L19 11h.5a1.5 1.5 0 0 1 1.5 1.5V17a1 1 0 0 1-1 1h-1v1.5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V18H8.5v1.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V18H4a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 4.5 11zM7.3 11h9.4l-1.1-3.2a.9.9 0 0 0-.85-.6h-5.5a.9.9 0 0 0-.85.6z${circ(7, 14.6, 1.35)}${circ(17, 14.6, 1.35)}${rr(10, 14, 4, 1.4, .7)}"/>`,
@@ -319,7 +321,7 @@ const QUICK_KEY = "hub.quick";
 /* Foto Wan berpeluk tubuh meluncur masuk: bila SA Hub dibuka, tekan tab Tools, atau kembali ke Tools dari app (Wan 9 Dec 01:00). */
 let heroAnim = true;
 const SECTIONS = [
-  { id: "sales", name: "Sales & Customer", icon: "carf", tools: ["followup", "loan", "loanscreen", "wachat", "loanbal", "ncd", "vso", "breakdown", "pricelist"] },
+  { id: "sales", name: "Sales & Customer", icon: "carf", tools: ["followup", "leadpilot", "loan", "loanscreen", "wachat", "loanbal", "ncd", "vso", "breakdown", "pricelist"] },
   { id: "docs", name: "Documents & Admin", icon: "folderf", tools: ["ehak", "bankref", "sacalc", "bos", "onepdf"] }
 ];
 function quickIds() {
@@ -578,7 +580,9 @@ function fitTools() {
     const lim = (tbOn ? tb.getBoundingClientRect().top : ms.getBoundingClientRect().bottom) - 10;
     return last.getBoundingClientRect().bottom + ms.scrollTop > lim + 0.5;
   };
+  ms.classList.remove("tl-tight");
   for (let k = 0; k <= 3; k++) { ms.dataset.fit = k; if (!over()) return; }
+  if (S.tab === "tools") { ms.classList.add("tl-tight"); return; } /* 14 alat: telefon perlu baris lebih rapat */
   for (let i = rows.length - 1; i > 0 && over(); i--) rows[i].style.display = "none";
 }
 let fitRaf = 0;
